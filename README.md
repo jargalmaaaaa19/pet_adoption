@@ -68,3 +68,16 @@ Sprint 1 - ийн хугацаанд хамрагдах User Story - уудаа�
 Latex:    https://www.overleaf.com/7632263321mkmjtgtwzwqv#68c707
 
 Excel:    https://mustedumn-my.sharepoint.com/:x:/g/personal/b232270071_must_edu_mn/IQBICDlH1iPmSIYVMIIQ1_YCARZc0fiEiOAQIUHz5VBkLrQ?e=9NLt3L
+
+
+## Лаборатори 8: Тасралтгүй интеграцчилал (CI)
+
+`.github/workflows/ci.yml` дахь GitHub Actions workflow нь дурын branch руу код push хийх, `main` руу чиглэсэн pull request нээх, мөн гараар эхлүүлэх үед ажиллана. Workflow нь Python 3.11 дээр `lab7`-ийн pytest тестүүдийг coverage-тай ажиллуулж, тайланг artifact болгон хадгална. Node.js 20 дээр `lab4`-ийн Jest тест болон Python хамаарлын `pip-audit` аюулгүй байдлын шалгалтыг мөн ажиллуулна.
+
+Python/Jest тест эсвэл аюулгүй байдлын шалгалт амжилтгүй болох, эсвэл цуцлагдах үед workflow имэйл мэдэгдэл илгээнэ. Мэдэгдлийг идэвхжүүлэхийн тулд GitHub repository-ийн **Settings → Secrets and variables → Actions → New repository secret** хэсэгт дараах гурван secret үүсгэнэ:
+
+- `EMAIL_USERNAME`: SMTP-д ашиглах Gmail хаяг
+- `EMAIL_PASSWORD`: Gmail app password
+- `EMAIL_TO`: мэдэгдэл хүлээн авах хаяг
+
+Эдгээр secret байхгүй үед тестүүд хэвийн ажиллах бөгөөд зөвхөн имэйл илгээлтийг алгасна. Gmail ашиглахдаа аккаунтын нууц үгийн оронд app password тохируулна.
