@@ -130,3 +130,5 @@ npm audit --audit-level=high
 
 - **Лаб 8, 9.** [Docker build/cache ба Minikube self-healing-ийн ажиллуулах workflow](.github/workflows/lab-evidence.yml).
 - **Лаб 13.** [Prometheus, Grafana, dashboard болон alert-ийн заавар](course_labs/lab13/README.md).
+
+Лаб 8, 9, 13-ын [амжилттай ажиллуулалт №4](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47156683295)-ын **Artifacts** хэсэгт Docker build cache, Minikube self-healing, Grafana dashboard-ийн зургууд болон шалгалтын гаралтууд бий.
