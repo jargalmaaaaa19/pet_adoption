@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta
       name="description"
-      content="Үрчлүүлэх тэжээвэр амьтдын зарыг төрөл, нас, байршлаар шүүх демо."
+      content="Үрчлүүлэх тэжээвэр амьтдын зарлалыг төрөл, нас, байршлаар шүүх демо."
     >
     <title>Үрчилье — тэжээвэр амьтдаа олоорой</title>
     <style>
@@ -821,7 +821,7 @@
         </a>
         <nav class="site-nav" aria-label="Үндсэн цэс">
           <a href="#page-title">Нүүр</a>
-          <a href="#listings-title">Амьтдын зар</a>
+          <a href="#listings-title">Амьтдын зарлал</a>
         </nav>
         <span class="demo-label">Туршилтын хувилбар</span>
       </div>
@@ -832,11 +832,11 @@
         <p class="eyebrow">Шинэ найзаа олоорой</p>
         <h1 id="page-title">Танд тохирох тэжээвэр амьтнаа хай</h1>
         <p class="hero-copy">
-          Амьтны төрөл, үүлдэр, нас болон байршлаар хайж, зар бүрийн гарал
+          Амьтны төрөл, үүлдэр, нас болон байршлаар хайж, зарлал бүрийн гарал
           үүсэл, үрчлүүлэх эсвэл худалдах нөхцөлийг хараарай.
         </p>
         <p class="demo-note">
-          ✦ Энэ бол демо каталог. Доорх 120 зар жишээ өгөгдөл бөгөөд бодит зар биш.
+          ✦ Энэ бол демо каталог. Доорх 120 зарлал жишээ өгөгдөл бөгөөд бодит зарлал биш.
         </p>
       </section>
 
@@ -909,13 +909,13 @@
           <label for="listing-type">Зарын төрөл</label>
           <div class="select-wrap">
             <select id="listing-type" name="listingType">
-              <option value="" data-icon="✦" data-description="Үрчлүүлэх болон худалдах бүх зар">
-                Бүх зар
+              <option value="" data-icon="✦" data-description="Үрчлүүлэх болон худалдах бүх зарлал">
+                Бүх зарлал
               </option>
               <option value="adoption" data-icon="💚" data-description="Шинэ гэр бүл хайж буй амьтад">
                 Үрчлүүлнэ
               </option>
-              <option value="sale" data-icon="🏷️" data-description="Үнэ болон нөхцөлтэй зарууд">
+              <option value="sale" data-icon="🏷️" data-description="Үнэ болон нөхцөлтэй зарлалууд">
                 Худалдаална
               </option>
             </select>
@@ -929,29 +929,29 @@
         <div class="results-heading">
           <div>
             <p class="eyebrow">Танд зориулсан сонголтууд</p>
-            <h2 id="listings-title">Үрчлүүлэх болон худалдах зарууд</h2>
+            <h2 id="listings-title">Үрчлүүлэх болон худалдах зарлалууд</h2>
           </div>
           <p class="result-count" id="result-count" aria-live="polite"></p>
         </div>
         <div class="catalog-toolbar">
           <div class="catalog-summary">
-            <strong id="catalog-count">120 жишээ зар</strong>
+            <strong id="catalog-count">120 жишээ зарлал</strong>
             <span>Нөхцөлдөө тохирох шинэ найзаа олоорой</span>
           </div>
           <div class="sort-control">
             Эрэмбэлэх
             <span class="select-wrap sort-select-wrap">
               <select id="sort-by" name="sort" data-label="Эрэмбэлэх">
-                <option value="newest" data-icon="✦" data-description="Сүүлд нэмэгдсэн зар">
+                <option value="newest" data-icon="✦" data-description="Сүүлд нэмэгдсэн зарлал">
                   Шинээр нэмэгдсэн
                 </option>
-                <option value="oldest" data-icon="↥" data-description="Өмнө нэмэгдсэн зар">
+                <option value="oldest" data-icon="↥" data-description="Өмнө нэмэгдсэн зарлал">
                   Эхэлж нэмэгдсэн
                 </option>
                 <option value="price-low" data-icon="₮" data-description="Хамгийн боломжийн үнэ эхэнд">
                   Үнэ: багаас их
                 </option>
-                <option value="price-high" data-icon="₮" data-description="Өндөр үнэтэй зар эхэнд">
+                <option value="price-high" data-icon="₮" data-description="Өндөр үнэтэй зарлал эхэнд">
                   Үнэ: ихээс бага
                 </option>
               </select>
@@ -1311,8 +1311,8 @@
         const startIndex = (currentPage - 1) * pageSize;
         const visiblePets = matchingPets.slice(startIndex, startIndex + pageSize);
 
-        resultCount.textContent = `${matchingPets.length} зар олдлоо`;
-        catalogCount.textContent = `${matchingPets.length} зар`;
+        resultCount.textContent = `${matchingPets.length} зарлал олдлоо`;
+        catalogCount.textContent = `${matchingPets.length} зарлал`;
         petList.replaceChildren();
 
         if (matchingPets.length === 0) {
@@ -1324,7 +1324,7 @@
 
           const message = document.createElement('p');
           message.textContent =
-            'Таны сонгосон нөхцөлд тохирох зар алга байна. Шүүлтүүрээ өөрчлөөд үзээрэй.';
+            'Таны сонгосон нөхцөлд тохирох зарлал алга байна. Шүүлтүүрээ өөрчлөөд үзээрэй.';
 
           emptyState.append(title, message);
           petList.append(emptyState);
