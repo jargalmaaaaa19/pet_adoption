@@ -5,8 +5,8 @@ __pycache__/
 coverage.xml
 .venv/
 venv/
-lab4/node_modules/
-lab4/data/
+node_modules/
+app/catalog/data/
 .env
 .env.*
 !.env.example

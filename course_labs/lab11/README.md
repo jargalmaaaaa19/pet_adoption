@@ -1,6 +1,6 @@
 # Лаб 11. Статик шинжилгээ ба хамаарлын аудит
 
-2026-12-04-нд Pet Adoption-ийн JavaScript каталогийн `lab4` багцыг шалгав. Аудитын өмнөх тайлан нь `e1adc30` commit-ийн lockfile-д, дараах тайлан нь шинэ lockfile-д харгалзана.
+2026-12-04-нд Pet Adoption-ийн JavaScript каталогийн `app/catalog` багцыг шалгав. Аудитын өмнөх тайлан нь `e1adc30` commit-ийн lockfile-д, дараах тайлан нь шинэ lockfile-д харгалзана.
 
 | Шалгалт | Өмнө | Дараа |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 ## Lint
 
-ESLint flat config нь `lab4` доторх JavaScript модуль, Jest тестүүдийг шалгана. Jest-ийн global нэрсийг тестийн файлд зөвшөөрсөн. `index.html` доторх inline скрипт энэ lint-ийн хамрах хүрээнд ороогүй.
+ESLint flat config нь `app/catalog` доторх JavaScript модуль, Jest тестүүдийг шалгана. Jest-ийн global нэрсийг тестийн файлд зөвшөөрсөн. `index.html` доторх inline скрипт энэ lint-ийн хамрах хүрээнд ороогүй.
 
 `demoPetListings.js` дахь `Array.from` callback-д ашиглагдаагүй параметр байсан. Жагсаалтыг нэг давталтаар үүсгэдэг болгож засав. ID, дараалал, тоо ба өгөгдлийн өмнөх зан төлөвийг Jest-ээр шалгасан.
 
@@ -33,7 +33,7 @@ Critical ангиллын `cross-spawn` нь хөгжүүлэлтийн дам �
 Node.js 24-тэй орчинд:
 
 ```bash
-cd lab4
+cd app/catalog
 npm ci
 npm run lint
 npm test -- --runInBand

@@ -11,6 +11,7 @@ on:
       - 'Dockerfile'
       - 'docker-compose.yml'
       - 'k8s/**'
+      - 'app/catalog/**'
 
 permissions:
   contents: read
@@ -35,9 +36,9 @@ jobs:
           docker run -d --name lab08-web -p 127.0.0.1:3000:80 pet-adoption:1.0
           curl --noproxy '*' -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ >/dev/null
           node course_labs/scripts/capture-evidence.cjs http://127.0.0.1:3000/ evidence/lab08/app.png
-          cp lab4/index.html "$RUNNER_TEMP/lab08-index.html"
-          trap 'cp "$RUNNER_TEMP/lab08-index.html" lab4/index.html; docker rm -f lab08-web >/dev/null' EXIT
-          printf '\n<!-- Lab 8 rebuild verification -->\n' >> lab4/index.html
+          cp app/catalog/index.html "$RUNNER_TEMP/lab08-index.html"
+          trap 'cp "$RUNNER_TEMP/lab08-index.html" app/catalog/index.html; docker rm -f lab08-web >/dev/null' EXIT
+          printf '\n<!-- Lab 8 rebuild verification -->\n' >> app/catalog/index.html
           docker build --progress=plain -t pet-adoption-cache-check . 2>&1 | tee evidence/lab08/rebuild.txt
           grep -q 'CACHED' evidence/lab08/rebuild.txt
           node course_labs/scripts/capture-evidence.cjs evidence/lab08/rebuild.txt evidence/lab08/build-cache.png

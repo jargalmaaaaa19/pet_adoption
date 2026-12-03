@@ -9,7 +9,7 @@ for (const [route, name, type] of [
   ['/petListingPrice.js', 'petListingPrice.js', 'text/javascript'],
 ]) {
   assets.set(route, {
-    body: readFileSync(new URL(`../../lab4/${name}`, import.meta.url)),
+    body: readFileSync(new URL(`../../app/catalog/${name}`, import.meta.url)),
     type,
   });
 }

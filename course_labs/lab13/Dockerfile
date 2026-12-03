@@ -1,7 +1,7 @@
 FROM node:24-alpine
 
 WORKDIR /app
-COPY lab4/index.html lab4/demoPetListings.js lab4/petFilters.js lab4/petListingPrice.js lab4/
+COPY app/catalog/index.html app/catalog/demoPetListings.js app/catalog/petFilters.js app/catalog/petListingPrice.js app/catalog/
 COPY course_labs/lab13/server.mjs course_labs/lab13/server.mjs
 USER node
 EXPOSE 8080
