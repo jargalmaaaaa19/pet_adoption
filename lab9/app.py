@@ -46,7 +46,7 @@ def create_app(test_config=None):
         if unknown:
             raise ValidationError("Зөвшөөрөөгүй талбар байна", {"fields": unknown})
         pet = _service().create_pet(**data)
-        return jsonify({"message": "Амьтны зар амжилттай үүслээ", "pet": pet}), 201
+        return jsonify({"message": "Амьтны зарлал амжилттай үүслээ", "pet": pet}), 201
 
     @app.get("/api/pets/<int:pet_id>")
     @handle_errors
@@ -61,13 +61,13 @@ def create_app(test_config=None):
         if not data:
             raise ValidationError("Шинэчлэх талбар оруулна уу")
         pet = _service().update_pet(pet_id, **data)
-        return jsonify({"message": "Амьтны зар амжилттай шинэчлэгдлээ", "pet": pet})
+        return jsonify({"message": "Амьтны зарлал амжилттай шинэчлэгдлээ", "pet": pet})
 
     @app.delete("/api/pets/<int:pet_id>")
     @handle_errors
     def delete_pet(pet_id):
         pet = _service().delete_pet(pet_id)
-        return jsonify({"message": "Амьтны зар устгагдлаа", "pet": pet})
+        return jsonify({"message": "Амьтны зарлал устгагдлаа", "pet": pet})
 
     @app.errorhandler(AppError)
     def handle_app_error(error):
