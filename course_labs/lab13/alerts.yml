@@ -1,0 +1,10 @@
+groups:
+  - name: pet-adoption
+    rules:
+      - alert: PetAdoptionDown
+        expr: up{job="pet-adoption"} == 0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: Pet Adoption metrics endpoint is unreachable
