@@ -66,7 +66,7 @@ class PetService:
                 pet_id = cursor.lastrowid
             except sqlite3.Error as error:
                 self._connection.rollback()
-                raise DatabaseError("Амьтны зар үүсгэхэд алдаа гарлаа") from error
+                raise DatabaseError("Амьтны зарлал үүсгэхэд алдаа гарлаа") from error
         return self.get_pet(pet_id)
 
     def update_pet(self, pet_id, **changes):
@@ -95,7 +95,7 @@ class PetService:
                 self._connection.commit()
             except sqlite3.Error as error:
                 self._connection.rollback()
-                raise DatabaseError("Амьтны зар шинэчлэхэд алдаа гарлаа") from error
+                raise DatabaseError("Амьтны зарлал шинэчлэхэд алдаа гарлаа") from error
         return self.get_pet(pet_id)
 
     def delete_pet(self, pet_id):
@@ -106,7 +106,7 @@ class PetService:
                 self._connection.commit()
             except sqlite3.Error as error:
                 self._connection.rollback()
-                raise DatabaseError("Амьтны зарыг устгахад алдаа гарлаа") from error
+                raise DatabaseError("Амьтны зарлалыг устгахад алдаа гарлаа") from error
         return pet
 
     @staticmethod
