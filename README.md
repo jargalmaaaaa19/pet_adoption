@@ -83,3 +83,7 @@ Excel:    https://mustedumn-my.sharepoint.com/:x:/g/personal/b232270071_must_edu
 `lab4/lab10/pet-filter.test.js` нь filter-ийн хэвийн болон edge case-үүдийг Arrange–Act–Assert дарааллаар шалгана. `lab4` доторх бусад Jest болон `lab7` Python тестүүд GitHub Actions дээр push, pull request бүрд ажиллана. [course_labs/lab10-testing-ci.md](course_labs/lab10-testing-ci.md)-г үзнэ.
 
 Lab 8–10-ийн дэлгэрэнгүй заавар, бодит run-уудыг баталгаажуулах алхам [course_labs/README.md](course_labs/README.md)-д байна.
+
+## Лаборатори 11: Статик шинжилгээ ба хамаарлын аудит
+
+Локал шалгалтын команд, ESLint-ийн өмнөх/дараах үр дүн, npm аудитын тайланг [Лаб 11-ийн баримтаас](course_labs/lab11/README.md) үзнэ.

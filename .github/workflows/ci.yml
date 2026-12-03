@@ -50,13 +50,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: lab4/package-lock.json
 
       - name: Install dependencies
         working-directory: lab4
         run: npm ci
+
+      - name: Lint JavaScript
+        working-directory: lab4
+        run: npm run lint
+
+      - name: Audit JavaScript dependencies
+        working-directory: lab4
+        run: npm audit --audit-level=high
 
       - name: Run Jest tests
         working-directory: lab4

@@ -198,7 +198,8 @@ function generateDemoPets(count = 120) {
     return [];
   }
 
-  return Array.from({ length: count }, (_, index) => {
+  const pets = [];
+  for (let index = 0; index < count; index += 1) {
     const type = petTypes[index % petTypes.length];
     const nameIndex = index % petNames.length;
     const nameVersion = Math.floor(index / petNames.length);
@@ -229,8 +230,9 @@ function generateDemoPets(count = 120) {
       pet.price = startingPrice + (index % 9) * 50000;
     }
 
-    return pet;
-  });
+    pets.push(pet);
+  }
+  return pets;
 }
 
 const demoPetListings = { generateDemoPets };
