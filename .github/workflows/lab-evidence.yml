@@ -19,12 +19,12 @@ jobs:
   docker-minikube:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      NODE_PATH: ${{ runner.temp }}/lab-browser/node_modules
     steps:
       - uses: actions/checkout@v4
       - name: Set up screenshot tooling
-        run: npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+          echo "NODE_PATH=$RUNNER_TEMP/lab-browser/node_modules" >> "$GITHUB_ENV"
       - name: Build, run and verify the Docker image
         shell: bash
         run: |
@@ -87,12 +87,12 @@ jobs:
   monitoring:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    env:
-      NODE_PATH: ${{ runner.temp }}/lab-browser/node_modules
     steps:
       - uses: actions/checkout@v4
       - name: Set up screenshot tooling
-        run: npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+          echo "NODE_PATH=$RUNNER_TEMP/lab-browser/node_modules" >> "$GITHUB_ENV"
       - name: Verify Prometheus, Grafana and real application traffic
         shell: bash
         run: |
