@@ -120,3 +120,10 @@ npm audit --audit-level=high
 ```
 
 [Лаб 11, 12-ын кодыг шалгасан GitHub Actions үр дүн](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47152008268)
+
+## Лабораторийн хүлээлгэх материал
+
+- **Лаб 5.** Онлайн номын сангийн [Use Case, Class, Sequence, архитектурын PDF](course_labs/lab05/online-library-uml.pdf).
+- **Лаб 7.** GitHub Actions-ийн [амжилттай, унасан run-ийн зураг ба тайлбар](course_labs/lab07/README.md).
+- **Лаб 10.** [Таван AAA тестийн CI нотолгоо](course_labs/lab10/README.md).
+- **Лаб 16.** [6 минут 30 секундийн демо дараалал, ярианы тэмдэглэл, асуулт-хариулт](course_labs/lab16/README.md).
