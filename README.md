@@ -132,3 +132,5 @@ npm audit --audit-level=high
 - **Лаб 13.** [Prometheus, Grafana, dashboard болон alert-ийн заавар](course_labs/lab13/README.md).
 
 Лаб 8, 9, 13-ын [амжилттай ажиллуулалт №4](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47156683295)-ын **Artifacts** хэсэгт Docker build cache, Minikube self-healing, Grafana dashboard-ийн зургууд болон шалгалтын гаралтууд бий.
+
+- **Лаб 14.** [DORA-ийн 4 хэмжүүрийн жишиг тооцоо ба ретроспективийн ноорог](course_labs/lab14/README.md).
