@@ -969,6 +969,7 @@
 
     <script src="./demoPetListings.js"></script>
     <script src="./petFilters.js"></script>
+    <script src="./petListingPrice.js"></script>
     <script>
       const demoPets = DemoPetListings.generateDemoPets();
       const pageSize = 12;
@@ -1271,15 +1272,15 @@
           pet.listingType === 'sale' ? 'Худалдаална' : 'Үрчлүүлнэ';
 
         listing.append(listingBadge);
-        if (
-          pet.listingType === 'sale' &&
-          Number.isFinite(pet.price) &&
-          pet.price >= 0
-        ) {
+        const displayPrice = globalThis.PetListingPrice.formatPetListingPrice(
+          pet.listingType,
+          pet.price,
+        );
+        if (displayPrice !== null) {
           listingBadge.classList.add('sale');
           const price = document.createElement('span');
           price.className = 'pet-price';
-          price.textContent = `${new Intl.NumberFormat('mn-MN').format(pet.price)} ₮`;
+          price.textContent = displayPrice;
           listing.append(price);
         }
 
