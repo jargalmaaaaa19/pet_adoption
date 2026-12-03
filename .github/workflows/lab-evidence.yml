@@ -1,0 +1,154 @@
+name: Lab runtime evidence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lab-evidence.yml'
+      - 'course_labs/lab13/**'
+      - 'course_labs/scripts/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'k8s/**'
+
+permissions:
+  contents: read
+
+jobs:
+  docker-minikube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_PATH: ${{ runner.temp }}/lab-browser/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up screenshot tooling
+        run: npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+      - name: Build, run and verify the Docker image
+        shell: bash
+        run: |
+          mkdir -p evidence/lab08 evidence/lab09
+          docker build -t pet-adoption:1.0 . 2>&1 | tee evidence/lab08/initial-build.txt
+          docker run -d --name lab08-web -p 127.0.0.1:3000:80 pet-adoption:1.0
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3000/ >/dev/null
+          node course_labs/scripts/capture-evidence.cjs http://127.0.0.1:3000/ evidence/lab08/app.png
+          cp lab4/index.html "$RUNNER_TEMP/lab08-index.html"
+          trap 'cp "$RUNNER_TEMP/lab08-index.html" lab4/index.html; docker rm -f lab08-web >/dev/null' EXIT
+          printf '\n<!-- Lab 8 rebuild verification -->\n' >> lab4/index.html
+          docker build --progress=plain -t pet-adoption-cache-check . 2>&1 | tee evidence/lab08/rebuild.txt
+          grep -q 'CACHED' evidence/lab08/rebuild.txt
+          node course_labs/scripts/capture-evidence.cjs evidence/lab08/rebuild.txt evidence/lab08/build-cache.png
+      - name: Start Minikube
+        shell: bash
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/minikube" https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+          curl -fsSL -o "$RUNNER_TEMP/minikube.sha256" https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64.sha256
+          printf '%s  %s\n' "$(cat "$RUNNER_TEMP/minikube.sha256")" "$RUNNER_TEMP/minikube" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/minikube"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/minikube" start --driver=docker --cpus=2 --memory=3500
+      - name: Verify three replicas and self-healing
+        shell: bash
+        run: |
+          k() { minikube kubectl -- "$@"; }
+          minikube image load pet-adoption:1.0
+          k apply -f k8s/
+          k rollout status deployment/pet-adoption --timeout=180s
+          {
+            k get nodes
+            k get deploy,svc,pod -o wide
+          } | tee evidence/lab09/before.txt
+          test "$(k get deploy pet-adoption -o jsonpath='{.status.readyReplicas}')" = 3
+          node course_labs/scripts/capture-evidence.cjs evidence/lab09/before.txt evidence/lab09/three-ready.png
+          removed=$(k get pod -l app=pet-adoption -o jsonpath='{.items[0].metadata.name}')
+          k delete pod "$removed" --wait=true
+          for attempt in {1..60}; do
+            ready=$(k get deploy pet-adoption -o jsonpath='{.status.readyReplicas}')
+            count=$(k get pod -l app=pet-adoption --no-headers | wc -l)
+            if [[ "$ready" == 3 && "$count" == 3 ]]; then break; fi
+            sleep 2
+          done
+          test "$ready" = 3
+          test "$count" = 3
+          if k get pod "$removed" >/dev/null 2>&1; then exit 1; fi
+          {
+            printf 'Deleted Pod: %s\n\n' "$removed"
+            k get deploy,svc,pod -o wide
+          } | tee evidence/lab09/after.txt
+          node course_labs/scripts/capture-evidence.cjs evidence/lab09/after.txt evidence/lab09/self-healing.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab08-09-runtime-evidence
+          path: evidence/
+          if-no-files-found: error
+
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NODE_PATH: ${{ runner.temp }}/lab-browser/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up screenshot tooling
+        run: npm install --prefix "$RUNNER_TEMP/lab-browser" --ignore-scripts playwright
+      - name: Verify Prometheus, Grafana and real application traffic
+        shell: bash
+        run: |
+          mkdir -p evidence/lab13
+          compose=(docker compose -f course_labs/lab13/docker-compose.yml)
+          "${compose[@]}" up -d --build
+          curl -fsS --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:9090/-/ready
+          curl -fsS --retry 25 --retry-all-errors --retry-delay 2 http://127.0.0.1:3001/api/health
+          url=http://127.0.0.1:3001/d/pet-adoption/pet-adoption-monitoring
+          dashboard_ready=false
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:3001/api/dashboards/uid/pet-adoption > evidence/lab13/dashboard.json; then
+              dashboard_ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$dashboard_ready" = true
+          jq -e '.dashboard.panels | length == 3' evidence/lab13/dashboard.json
+          sleep 10
+          curl -fsS --get --data-urlencode 'query=up{job="pet-adoption"}' http://127.0.0.1:9090/api/v1/query |
+            jq -e '.data.result[0].value[1] == "1"'
+          curl -fsS http://127.0.0.1:3000/metrics > evidence/lab13/metrics-before.txt
+          node course_labs/scripts/capture-evidence.cjs "$url?from=now-2m&to=now" evidence/lab13/dashboard-before.png 'Total requests'
+          for i in {1..50}; do
+            curl -fsS http://127.0.0.1:3000/ >/dev/null
+            sleep 0.22
+          done
+          sleep 7
+          curl -fsS http://127.0.0.1:3000/metrics > evidence/lab13/metrics-after.txt
+          for file in before after; do
+            awk '/^pet_http_requests_total / {print $2}' "evidence/lab13/metrics-$file.txt"
+          done | awk 'NR==1 {before=$1} NR==2 {exit !($1-before >= 50)} END {if(NR != 2) exit 1}'
+          curl -fsS --get --data-urlencode 'query=pet_http_requests_total' http://127.0.0.1:9090/api/v1/query |
+            tee evidence/lab13/prometheus-query.json | jq -e '.data.result[0].value[1] | tonumber >= 50'
+          node course_labs/scripts/capture-evidence.cjs "$url?from=now-2m&to=now" evidence/lab13/dashboard-after.png 'Total requests'
+          "${compose[@]}" stop app
+          fired=false
+          for attempt in {1..20}; do
+            curl -fsS http://127.0.0.1:9090/api/v1/alerts > evidence/lab13/alert.json
+            if jq -e '.data.alerts[] | select(.labels.alertname == "PetAdoptionDown" and .state == "firing")' evidence/lab13/alert.json; then
+              fired=true
+              break
+            fi
+            sleep 3
+          done
+          test "$fired" = true
+      - name: Capture service logs and clean up
+        if: always()
+        run: |
+          mkdir -p evidence/lab13
+          docker compose -f course_labs/lab13/docker-compose.yml logs --no-color > evidence/lab13/compose.log
+          docker compose -f course_labs/lab13/docker-compose.yml down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab13-monitoring-evidence
+          path: evidence/lab13/
+          if-no-files-found: error

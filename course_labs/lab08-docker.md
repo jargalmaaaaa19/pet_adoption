@@ -15,3 +15,7 @@ docker compose up --build
 ```
 
 `lab4/index.html`-д жижиг өөрчлөлт хийж дахин build хийгээд, Nginx base layer кэшнээс ашиглагдаж зөвхөн статик файлын copy шинэчлэгдэж байгааг ажиглана. Апп нь энэ demo хувилбарт серверийн өгөгдлийн сан ашиглахгүй.
+
+## Ажиллуулсан нотолгоо
+
+[Lab runtime evidence](../.github/workflows/lab-evidence.yml) workflow-ийн `lab08-09-runtime-evidence` artifact дотор `lab08/app.png`, `lab08/build-cache.png`, build-ийн эх гаралт байна.

@@ -18,3 +18,7 @@ kubectl get pods -w
 ```
 
 Deployment controller шинэ pod эхлүүлж, 3 replica Ready болсныг screenshot-оор баталгаажуулна.
+
+## Ажиллуулсан нотолгоо
+
+[Lab runtime evidence](../.github/workflows/lab-evidence.yml) workflow-ийн `lab08-09-runtime-evidence` artifact дотор 3 Pod Ready үеийн `lab09/three-ready.png`, устсан Pod-ийг орлуулсны дараах `lab09/self-healing.png`, kubectl-ийн эх гаралт байна.

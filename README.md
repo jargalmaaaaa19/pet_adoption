@@ -127,3 +127,6 @@ npm audit --audit-level=high
 - **Лаб 7.** GitHub Actions-ийн [амжилттай, унасан run-ийн зураг ба тайлбар](course_labs/lab07/README.md).
 - **Лаб 10.** [Таван AAA тестийн CI нотолгоо](course_labs/lab10/README.md).
 - **Лаб 16.** [6 минут 30 секундийн демо дараалал, ярианы тэмдэглэл, асуулт-хариулт](course_labs/lab16/README.md).
+
+- **Лаб 8, 9.** [Docker build/cache ба Minikube self-healing-ийн ажиллуулах workflow](.github/workflows/lab-evidence.yml).
+- **Лаб 13.** [Prometheus, Grafana, dashboard болон alert-ийн заавар](course_labs/lab13/README.md).
