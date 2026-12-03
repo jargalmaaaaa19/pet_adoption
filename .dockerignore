@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/data
+**/result
+.env
+.env.*
+coverage
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+npm-debug.log

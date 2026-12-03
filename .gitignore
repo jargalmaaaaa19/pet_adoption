@@ -5,6 +5,11 @@ __pycache__/
 coverage.xml
 .venv/
 venv/
-lab9/logs/
-lab9/instance/
-lab10/instance/
+lab4/node_modules/
+lab4/data/
+.env
+.env.*
+!.env.example
+coverage/
+*.sqlite-wal
+*.sqlite-shm

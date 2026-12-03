@@ -1,0 +1,7 @@
+services:
+  pet-adoption:
+    build: .
+    image: pet-adoption:1.0
+    ports:
+      - "3000:80"
+    restart: unless-stopped

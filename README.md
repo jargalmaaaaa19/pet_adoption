@@ -70,26 +70,16 @@ Latex:    https://www.overleaf.com/7632263321mkmjtgtwzwqv#68c707
 Excel:    https://mustedumn-my.sharepoint.com/:x:/g/personal/b232270071_must_edu_mn/IQBICDlH1iPmSIYVMIIQ1_YCARZc0fiEiOAQIUHz5VBkLrQ?e=9NLt3L
 
 
-## Лаборатори 8: Тасралтгүй интеграцчилал (CI)
+## Лаборатори 8: Docker
 
-`.github/workflows/ci.yml` дахь GitHub Actions workflow нь дурын branch руу код push хийх, `main` руу чиглэсэн pull request нээх, мөн гараар эхлүүлэх үед ажиллана. Workflow нь Python 3.11 дээр `lab7`-ийн pytest тестүүдийг coverage-тай ажиллуулж, тайланг artifact болгон хадгална. Node.js 20 дээр `lab4`-ийн Jest тест болон Python хамаарлын `pip-audit` аюулгүй байдлын шалгалтыг мөн ажиллуулна.
+`Dockerfile` нь одоогийн Lab 4 амьтан зарын демог Nginx image-д оруулна. `docker-compose.yml`-аар `http://localhost:3000` хаягт ажиллуулна. Build/run алхмуудыг [course_labs/lab08-docker.md](course_labs/lab08-docker.md)-ээс үзнэ.
 
-Python/Jest тест эсвэл аюулгүй байдлын шалгалт амжилтгүй болох, эсвэл цуцлагдах үед workflow имэйл мэдэгдэл илгээнэ. Мэдэгдлийг идэвхжүүлэхийн тулд GitHub repository-ийн **Settings → Secrets and variables → Actions → New repository secret** хэсэгт дараах гурван secret үүсгэнэ:
+## Лаборатори 9: Minikube Deployment ба Service
 
-- `EMAIL_USERNAME`: SMTP-д ашиглах Gmail хаяг
-- `EMAIL_PASSWORD`: Gmail app password
-- `EMAIL_TO`: мэдэгдэл хүлээн авах хаяг
+`k8s/deployment.yaml` нь image-ийн 3 replica ажиллуулж, `k8s/service.yaml` нь NodePort-оор нээнэ. Pod устгахад Deployment controller автоматаар дахин үүсгэхийг [course_labs/lab09-minikube.md](course_labs/lab09-minikube.md)-д тайлбарлав.
 
-Эдгээр secret байхгүй үед тестүүд хэвийн ажиллах бөгөөд зөвхөн имэйл илгээлтийг алгасна. Gmail ашиглахдаа аккаунтын нууц үгийн оронд app password тохируулна.
+## Лаборатори 10: Автомат тест ба CI
 
-## Лаборатори 9: Гадаад сан ба алдааны боловсруулалт
+`lab4/lab10/pet-filter.test.js` нь filter-ийн хэвийн болон edge case-үүдийг Arrange–Act–Assert дарааллаар шалгана. `lab4` доторх бусад Jest болон `lab7` Python тестүүд GitHub Actions дээр push, pull request бүрд ажиллана. [course_labs/lab10-testing-ci.md](course_labs/lab10-testing-ci.md)-г үзнэ.
 
-`requirements.txt` файлд Flask веб санг оруулж, `requirements-dev.txt` файлд хөгжүүлэлтийн lint болон форматлах хэрэгслүүдийг тусгасан. Орчныг `python -m pip install -r requirements.txt` командаар суулгаж, нэмэлт хөгжүүлэлтийн хэрэгслүүдийг `python -m pip install -r requirements-dev.txt` командаар суулгана.
-
-`lab9` дотор Flask-д суурилсан амьтны зарлалын CRUD API, SQLite хадгалалт, өгөгдөл шалгалт, `AppError`, `ValidationError`, `NotFoundError`, `DatabaseError` exception-ууд нэмсэн. API алдааг JSON хэлбэрээр; веб алдааг Монгол хэл дээрх 400, 404, 500 хуудас болгон харуулна. Нууц дотоод алдааг дэлгэцэнд үзүүлэхгүйгээр лог файлд хадгалж, өгөгдлийн сангийн бичилт бүтэлгүйтвэл rollback хийнэ.
-
-Ажиллуулах болон endpoint-ийн жишээг [lab9/README.md](lab9/README.md)-ээс үзнэ. Програмыг `python -m lab9` командаар эхлүүлнэ.
-
-## Лаборатори 10: Хоёрдогч Sprint-ийн нэвтрэх систем
-
-`lab10` нь хэрэглэгч бүртгэх, нэвтрэх/гарах болон нэвтрэх оролдлогын түүх харах командын програм юм. SQLite-д хэрэглэгч, нууц үгийн хэш, амжилттай ба амжилтгүй оролдлогын UTC цаг хадгална. `python -m lab10` ажиллуулахад эхлээд интеграцийн тестүүд ажиллаж, бүгд амжилттай бол үндсэн цэс нээгдэнэ. Дэлгэрэнгүй заавар `lab10/README.md` файлд байна.
+Lab 8–10-ийн дэлгэрэнгүй заавар, бодит run-уудыг баталгаажуулах алхам [course_labs/README.md](course_labs/README.md)-д байна.
