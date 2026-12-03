@@ -28,10 +28,12 @@ jobs:
       - name: Build, run and verify the Docker image
         shell: bash
         run: |
+          set -E
+          trap 'echo "::error::Docker evidence failed at line $LINENO: $BASH_COMMAND"; docker logs lab08-web 2>&1 | tail -12' ERR
           mkdir -p evidence/lab08 evidence/lab09
           docker build -t pet-adoption:1.0 . 2>&1 | tee evidence/lab08/initial-build.txt
           docker run -d --name lab08-web -p 127.0.0.1:3000:80 pet-adoption:1.0
-          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3000/ >/dev/null
+          curl --noproxy '*' -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/ >/dev/null
           node course_labs/scripts/capture-evidence.cjs http://127.0.0.1:3000/ evidence/lab08/app.png
           cp lab4/index.html "$RUNNER_TEMP/lab08-index.html"
           trap 'cp "$RUNNER_TEMP/lab08-index.html" lab4/index.html; docker rm -f lab08-web >/dev/null' EXIT
@@ -96,6 +98,8 @@ jobs:
       - name: Verify Prometheus, Grafana and real application traffic
         shell: bash
         run: |
+          set -E
+          trap 'echo "::error::Monitoring evidence failed at line $LINENO: $BASH_COMMAND"' ERR
           mkdir -p evidence/lab13
           compose=(docker compose -f course_labs/lab13/docker-compose.yml)
           "${compose[@]}" up -d --build
@@ -145,6 +149,11 @@ jobs:
         run: |
           mkdir -p evidence/lab13
           docker compose -f course_labs/lab13/docker-compose.yml logs --no-color > evidence/lab13/compose.log
+          if [[ "${{ job.status }}" == "failure" ]]; then
+            grep -iE "error|failed" evidence/lab13/compose.log | tail -8 | while IFS= read -r line; do
+              printf "::warning::%s\n" "$line"
+            done
+          fi
           docker compose -f course_labs/lab13/docker-compose.yml down
       - uses: actions/upload-artifact@v4
         if: always()
