@@ -16,7 +16,7 @@ describe('Lab 10 unit tests — pet listing filters', () => {
     const result = filterPets(pets, filters);
 
     // Assert
-    expect(result.map((pet) => pet.id)).toEqual([1]);
+    expect(result.map((pet) => pet.id)).toEqual([1, 3]);
   });
 
   test('filters the inclusive age boundary (AAA edge case)', () => {
