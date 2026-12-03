@@ -6,6 +6,8 @@
 
 Pet Adoption-ийн GitHub Deployments дээр production бүртгэл олдоогүй. Репогийн CI тест, Minikube, Grafana-ийн туршилтаар production deploy болон зөрчлийн цагийг тогтоох боломжгүй. Доорх тоо нь жишиг өгөгдлийн үр дүн. [Deployments API](https://api.github.com/repos/jargalmaaaaa19/pet_adoption/deployments) · [Runtime CI](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47156683295)
 
+[Томьёотой Excel хүснэгт](dora-metrics.xlsx) — ажиглалтын эхлэх, төгсөх огноо болон 12 байршуулалтын өгөгдлийг засахад үр дүн дахин тооцогдоно.
+
 ## Дөрвөн хэмжүүр
 
 | Хэмжүүр | Тооцоо | Үр дүн |

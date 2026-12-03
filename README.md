@@ -48,6 +48,7 @@ python -m pytest course_labs/lab06 course_labs/lab07/pet_models
 
 [**16 лабораторийн нэгдсэн жагсаалт**](course_labs/README.md) нь хичээлийн гарын авлагын дугаарлалтаар материал, нотолгоо болон үлдсэн ажлыг нэг дор харуулна.
 
+- [User Story ба Sprint Backlog](course_labs/lab02/) · [Sprint төлөвлөгөө](course_labs/lab03/)
 - [CI ба runtime нотолгооны холбоос](course_labs/verification.md)
 - [UML ба архитектурын PDF](course_labs/lab05/online-library-uml.pdf)
 - [Хамгаалалтын 6 минут 30 секундийн демо, асуулт-хариулт](course_labs/lab16/)
