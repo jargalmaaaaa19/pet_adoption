@@ -11,7 +11,6 @@
 | 5 | UML, архитектур | [Онлайн номын сангийн 4 диаграм, үндэслэл](lab05/online-library-uml.pdf). |
 | 6 | Branch, conflict, review | [Profile жишээ код, тест](lab06/), [PR №14](https://github.com/jargalmaaaaa19/pet_adoption/pull/14), [PR №15](https://github.com/jargalmaaaaa19/pet_adoption/pull/15). Хоёр талын review болон conflict шийдсэн нотолгоо үлдсэн. |
 | 7 | GitHub Actions | [Ногоон, улаан run-ийн зураг](lab07/). Тусдаа салбарт Jest-ийг зориуд унагааж, зассан хоёр run болон тайлбарыг хавсаргасан. |
-| 8а | Зөвлөгөөний семинар | Бодит санал дээр тулгуурласан 5–8 ажлын жагсаалт үлдсэн. |
 | 8 | Docker | [Ажиллуулах заавар ба cache нотолгоо](lab08/). |
 | 9 | Minikube | [3 Ready Pod ба self-healing туршилт](lab09/). |
 | 10 | Автомат тест | [5 AAA тест, CI screenshot](lab10/). |
