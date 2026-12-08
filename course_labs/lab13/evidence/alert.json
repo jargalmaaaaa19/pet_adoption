@@ -1,0 +1,1 @@
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"PetAdoptionDown","instance":"app:8080","job":"pet-adoption","severity":"warning"},"annotations":{"summary":"Pet Adoption metrics endpoint is unreachable"},"state":"firing","activeAt":"2026-12-08T01:16:46.154652044Z","value":"0e+00"}]}}

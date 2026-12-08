@@ -19,3 +19,9 @@ docker compose up --build
 ## Ажиллуулсан нотолгоо
 
 [Lab runtime evidence](../../.github/workflows/lab-evidence.yml) workflow-ийн `lab08-09-runtime-evidence` artifact дотор `lab08/app.png`, `lab08/build-cache.png`, build-ийн эх гаралт байна.
+
+### Каталог ба build cache
+
+[app.png](evidence/app.png) · [build-cache.png](evidence/build-cache.png) · [rebuild.txt](evidence/rebuild.txt)
+
+[Runtime run №6](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47960966120) · commit `3413c5d`

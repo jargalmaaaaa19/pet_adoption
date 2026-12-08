@@ -22,3 +22,9 @@ Deployment controller шинэ pod эхлүүлж, 3 replica Ready болсны�
 ## Ажиллуулсан нотолгоо
 
 [Lab runtime evidence](../../.github/workflows/lab-evidence.yml) workflow-ийн `lab08-09-runtime-evidence` artifact дотор 3 Pod Ready үеийн `lab09/three-ready.png`, устсан Pod-ийг орлуулсны дараах `lab09/self-healing.png`, kubectl-ийн эх гаралт байна.
+
+### 3 Ready Pod ба self-healing
+
+[three-ready.png](evidence/three-ready.png) · [self-healing.png](evidence/self-healing.png) · [before.txt](evidence/before.txt) · [after.txt](evidence/after.txt)
+
+[Runtime run №6](https://github.com/jargalmaaaaa19/pet_adoption/actions/runs/47960966120) · commit `3413c5d`

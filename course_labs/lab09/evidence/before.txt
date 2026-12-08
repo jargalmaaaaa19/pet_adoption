@@ -1,0 +1,13 @@
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   28s   v1.37.0
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS     IMAGES             SELECTOR
+deployment.apps/pet-adoption   3/3     3            3           20s   pet-adoption   pet-adoption:1.0   app=pet-adoption
+
+NAME                   TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/kubernetes     ClusterIP   10.96.0.1     <none>        443/TCP        27s   <none>
+service/pet-adoption   NodePort    10.96.35.52   <none>        80:30080/TCP   20s   app=pet-adoption
+
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+pod/pet-adoption-7f89b54bf8-5bksp   1/1     Running   0          19s   10.244.0.3   minikube   <none>           <none>
+pod/pet-adoption-7f89b54bf8-j2d6b   1/1     Running   0          19s   10.244.0.2   minikube   <none>           <none>
+pod/pet-adoption-7f89b54bf8-m65ss   1/1     Running   0          19s   10.244.0.5   minikube   <none>           <none>

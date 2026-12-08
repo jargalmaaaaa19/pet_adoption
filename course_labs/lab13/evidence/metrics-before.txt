@@ -1,0 +1,10 @@
+# HELP pet_http_requests_total Completed application requests.
+# TYPE pet_http_requests_total counter
+pet_http_requests_total 0
+# HELP pet_http_request_duration_seconds Application response duration summary.
+# TYPE pet_http_request_duration_seconds summary
+pet_http_request_duration_seconds_count 0
+pet_http_request_duration_seconds_sum 0
+# HELP pet_http_server_errors_total Application 5xx responses.
+# TYPE pet_http_server_errors_total counter
+pet_http_server_errors_total 0
