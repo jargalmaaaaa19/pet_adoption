@@ -18,11 +18,11 @@ flowchart TD
     A[main руу push / PR merge] --> B[CI Pipeline<br/>Python, Jest, lint, аудит]
     B -- унавал --> X[Зогсоно, байршуулахгүй]
     B -- давсан --> C[prepare<br/>commit-уудыг сонгох]
-    C --> D[deploy-staging<br/>/staging/ руу байршуулах]
+    C --> D[build-staging → deploy-staging<br/>/staging/ руу байршуулах]
     D --> E{Smoke test}
     E -- унавал --> X
     E -- давсан --> F[/Хүн баталгаажуулна<br/>Review deployments → Approve/]
-    F --> G[deploy-production<br/>/ руу байршуулах]
+    F --> G[build-production → deploy-production<br/>/ руу байршуулах]
     G --> H{Smoke test}
     H -- давсан --> I[production, release-* tag тавих]
     H -- унавал --> J[Өмнөх production руу<br/>автоматаар буцаах]
@@ -32,9 +32,9 @@ flowchart TD
 | --- | --- |
 | **CI Pipeline** (`ci.yml`) | Одоо байгаа тест, lint, аудит. Унавал байршуулалт эхлэхгүй. |
 | **prepare** | Staging-д тавих commit, шинэ болон одоогийн production commit-ийг тодорхойлно. |
-| **deploy-staging** | Production-ийг хэвээр үлдээж, staging-ийг шинэ commit-оор угсарч байршуулна. Дараа нь smoke test ажиллана. |
+| **build-staging → deploy-staging** | Production-ийг хэвээр үлдээж, staging-ийг шинэ commit-оор угсарна. Дараагийн job нь байршуулж, smoke test ажиллуулна. |
 | **Баталгаажуулалт** | `production` орчинд Required reviewers тохируулсан тул Actions хуудсанд **Review deployments** товч гарч, хүн батлах хүртэл хүлээнэ. |
-| **deploy-production** | Production-ийг шинэ commit-оор байршуулж, smoke test ажиллуулна. Амжилттай бол `production` болон `release-YYYYMMDD-HHMMSS` tag тавина. |
+| **build-production → deploy-production** | Шинэ production болон буцаах хувилбарыг урьдчилан угсарна. Баталгааны дараа байршуулж, smoke test ажиллуулна. Амжилттай бол `production` болон `release-YYYYMMDD-HHMMSS` tag тавина. |
 | **Автомат буцаалт** | Production-ийн smoke test унавал өмнөх `production` tag-ийн хувилбарыг шууд дахин байршуулна. |
 
 ## Файлууд
@@ -45,6 +45,7 @@ flowchart TD
 | [`scripts/build-site.sh`](scripts/build-site.sh) | Нэг commit-оос сайт угсрах: каталог + `/account/`, холбоос засах, staging шошго, `version.json` |
 | [`scripts/assemble-pages.sh`](scripts/assemble-pages.sh) | Production (`/`) болон staging (`/staging/`)-ийг нэг Pages artifact-д нийлүүлэх |
 | [`scripts/smoke-test.sh`](scripts/smoke-test.sh) | Байршсан commit таарч байгаа эсэх, хуудас ба JS/CSS файлууд нээгдэж байгаа эсэхийг шалгах |
+| [`scripts/wait-artifact.sh`](scripts/wait-artifact.sh) | Угсарсан artifact-ийг GitHub бүртгэж дуустал хүлээх (доорх "Тулгарсан асуудал"-ыг үз) |
 
 **Яагаад хоёр орчныг нэг сайтад багтаасан бэ?** GitHub Pages нь нэг репод нэг л сайт өгдөг. Тиймээс байршуулалт бүрт хоёр орчныг хоёуланг нь дахин угсардаг: production-д `production` tag-ийн commit, staging-д main-ийн сүүлийн commit. Ингэснээр staging шинэчлэгдэхэд production өөрчлөгдөхгүй.
 
@@ -99,6 +100,17 @@ flowchart TD
 - [ ] `staging-live.png`, `production-live.png`: хоёр хаяг дээрх сайт
 - [ ] `environments.png`: репогийн нүүрний Deployments хэсэг (staging, production)
 - [ ] `rollback.png`: `rollback_to`-оор буцаасан run
+
+## Тулгарсан асуудал ба шийдэл
+
+Анхны бодит run-д staging амжилттай гарсан ч production-ийн алхам `No artifacts named "pages-production" were found for this workflow run` алдаагаар унасан.
+
+**Шалтгаан:** Эхний хувилбарт нэг job дотроо сайтаа угсарч (`upload-pages-artifact`), 1 секундын дараа шууд байршуулж (`deploy-pages`) байсан. Дөнгөж upload хийсэн artifact GitHub-ийн жагсаалтад хэдэн секундын дараа гарч ирдэг тул `deploy-pages` түүнийг олоогүй. Staging-ийн үед ажилласан нь санамсаргүй хугацааны таарамж байсан.
+
+**Шийдэл:**
+1. Угсрах (`build-*`) ба байршуулах (`deploy-*`) алхмыг тусдаа job болгосон. Production-ийн хувьд artifact баталгаажуулалтаас өмнө бэлэн болно.
+2. Байршуулахын өмнө `wait-artifact.sh` нь GitHub API-аас artifact гарч иртэл хүлээнэ.
+3. Буцаах хувилбарыг ч урьдчилан угсарна. Smoke test унахад шууд байршуулах боломжтой.
 
 ## DORA хэмжүүртэй холбоо
 
