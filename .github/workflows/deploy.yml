@@ -1,0 +1,207 @@
+# Лаб 12. Тасралтгүй байршуулалт (Continuous Deployment)
+#
+# main руу орсон код CI-г давмагц:
+#   1) staging   — https://<owner>.github.io/<repo>/staging/  (автоматаар)
+#   2) production — https://<owner>.github.io/<repo>/          (хүн баталсны дараа)
+# Production-ийн smoke test унавал өмнөх хувилбар руу автоматаар буцна.
+# Гараар буцаах: Actions → "Deploy (CD)" → Run workflow → rollback_to = release-... tag.
+name: Deploy (CD)
+
+on:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback_to:
+        description: "Production-ийг буцаах tag (жишээ: release-20261210-0230). Хоосон бол main-ийн сүүлийн хувилбарыг дахин байршуулна."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Нэг зэрэг хоёр байршуулалт явуулахгүй, эхэлсэн байршуулалтыг тасалдуулахгүй
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+  SCRIPTS: course_labs/lab12-deploy/scripts
+
+jobs:
+  prepare:
+    name: Хувилбар тодорхойлох
+    # CI амжилттай болсон main-ийн push, эсвэл main дээрээс гараар ажиллуулсан үед л
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.refs.outputs.mode }}
+      staging_sha: ${{ steps.refs.outputs.staging_sha }}
+      release_sha: ${{ steps.refs.outputs.release_sha }}
+      previous_sha: ${{ steps.refs.outputs.previous_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Commit-уудыг сонгох
+        id: refs
+        env:
+          ROLLBACK_TO: ${{ github.event.inputs.rollback_to }}
+        run: |
+          staging_sha="$(git rev-parse HEAD)"
+          previous_sha="$(git rev-parse --verify -q 'refs/tags/production^{commit}' || true)"
+          if [[ -n "${ROLLBACK_TO}" ]]; then
+            if [[ ! "${ROLLBACK_TO}" =~ ^release-[0-9]{8}-[0-9]{4,6}$ ]]; then
+              echo "::error::rollback_to нь release-YYYYMMDD-HHMM хэлбэрийн tag байх ёстой"; exit 1
+            fi
+            release_sha="$(git rev-parse --verify "refs/tags/${ROLLBACK_TO}^{commit}")" \
+              || { echo "::error::${ROLLBACK_TO} tag олдсонгүй"; exit 1; }
+            mode=rollback
+          else
+            release_sha="${staging_sha}"
+            mode=release
+          fi
+          {
+            echo "mode=${mode}"
+            echo "staging_sha=${staging_sha}"
+            echo "release_sha=${release_sha}"
+            echo "previous_sha=${previous_sha}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Байршуулалтын төлөвлөгөө"
+            echo "| | Commit |"
+            echo "| --- | --- |"
+            echo "| Горим | \`${mode}\` |"
+            echo "| Staging | \`${staging_sha:0:7}\` |"
+            echo "| Production (шинэ) | \`${release_sha:0:7}\` |"
+            echo "| Production (одоогийн) | \`${previous_sha:0:7}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-staging:
+    name: Staging руу байршуулах
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: staging
+      url: ${{ env.SITE_URL }}/staging/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.staging_sha }}
+          fetch-depth: 0
+
+      - name: Сайт угсрах (production хэвээр, staging шинэ)
+        run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.previous_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          name: pages-staging
+
+      - name: GitHub Pages руу байршуулах
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-staging
+
+      - name: Smoke test (staging)
+        run: bash "$SCRIPTS/smoke-test.sh" "$SITE_URL/staging" "${{ needs.prepare.outputs.staging_sha }}"
+
+  deploy-production:
+    name: Production руу байршуулах
+    needs: [prepare, deploy-staging]
+    # Шинэ хувилбар staging-д амжилттай гарсан, эсвэл гараар буцааж байгаа үед
+    if: >-
+      always() && needs.prepare.result == 'success' &&
+      (needs.deploy-staging.result == 'success' ||
+       (needs.prepare.outputs.mode == 'rollback' && needs.deploy-staging.result == 'skipped'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # production, release-* tag тавихад
+      pages: write
+      id-token: write
+    # Settings → Environments → production → Required reviewers тохируулсан бол энд баталгаа хүлээнэ
+    environment:
+      name: production
+      url: ${{ env.SITE_URL }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.staging_sha }}
+          fetch-depth: 0
+
+      - name: Сайт угсрах (production шинэ, staging хэвээр)
+        run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.release_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          name: pages-production
+
+      - name: GitHub Pages руу байршуулах
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-production
+
+      - name: Smoke test (production)
+        id: smoke
+        run: bash "$SCRIPTS/smoke-test.sh" "$SITE_URL" "${{ needs.prepare.outputs.release_sha }}"
+
+      - name: Хувилбарыг tag-аар тэмдэглэх
+        env:
+          MODE: ${{ needs.prepare.outputs.mode }}
+          RELEASE_SHA: ${{ needs.prepare.outputs.release_sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f production "$RELEASE_SHA"
+          if [[ "$MODE" == "release" ]]; then
+            tag="release-$(date -u +%Y%m%d-%H%M%S)"
+            git tag -a "$tag" "$RELEASE_SHA" -m "Production release $tag"
+            git push origin "refs/tags/$tag"
+            echo "Шинэ хувилбар: \`$tag\` → \`${RELEASE_SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Буцаалт: production → \`${RELEASE_SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          git push -f origin refs/tags/production
+
+      # ----- Smoke test унасан бол өмнөх production руу автоматаар буцаах -----
+      - name: Буцаах сайт угсрах
+        id: rollback_build
+        if: failure() && steps.smoke.outcome == 'failure' && needs.prepare.outputs.previous_sha != ''
+        run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.previous_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _rollback
+
+      - uses: actions/upload-pages-artifact@v3
+        if: failure() && steps.rollback_build.outcome == 'success'
+        with:
+          path: _rollback
+          name: pages-rollback
+
+      - name: Өмнөх хувилбар руу буцаах
+        if: failure() && steps.rollback_build.outcome == 'success'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-rollback
+
+      - name: Буцаалтыг тэмдэглэх
+        if: failure() && steps.rollback_build.outcome == 'success'
+        run: |
+          echo "::error::Production smoke test унасан тул ${{ needs.prepare.outputs.previous_sha }} руу автоматаар буцаалаа"
+          echo "⚠️ Smoke test унасан тул production-ийг \`$(echo '${{ needs.prepare.outputs.previous_sha }}' | cut -c1-7)\` руу буцаав" >> "$GITHUB_STEP_SUMMARY"
