@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1e5039">
+  <meta name="description" content="Үрчилье — төөрсөн болон үрчлүүлэх тэжээвэр амьтдын зарлалыг нэг дор. Нэвтрэх ба бүртгүүлэх.">
+  <title>Нэвтрэх · Үрчилье</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Дахин ашиглах зураг, дүрс -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="art-pets" viewBox="0 0 240 160">
+      <ellipse cx="122" cy="150" rx="104" ry="8" fill="#000" opacity=".08"/>
+      <path d="M195 128c22-4 30-22 22-34" fill="none" stroke="#f3a052" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="166" cy="126" rx="34" ry="25" fill="#ffb066"/>
+      <polygon points="140,70 143,38 163,60" fill="#ffbd7a"/>
+      <polygon points="190,70 187,38 167,60" fill="#ffbd7a"/>
+      <polygon points="145,62 146,46 156,58" fill="#ff9e9e"/>
+      <polygon points="185,62 184,46 174,58" fill="#ff9e9e"/>
+      <circle cx="165" cy="86" r="30" fill="#ffbd7a"/>
+      <path d="M158 60l2 9M165 58v10M172 60l-2 9" stroke="#f39a4c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M150 85q5-5 10 0M170 85q5-5 10 0" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
+      <path d="M161 94h8l-4 4z" fill="#ff7f8a"/>
+      <path d="M165 98q-4 5-8 2M165 98q4 5 8 2" fill="none" stroke="#3a2a22" stroke-width="2" stroke-linecap="round"/>
+      <path d="M138 92l-14-2M138 97l-14 3M192 92l14-2M192 97l14 3" stroke="#c98a55" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="148" cy="96" r="5" fill="#ff9e9e" opacity=".6"/>
+      <circle cx="182" cy="96" r="5" fill="#ff9e9e" opacity=".6"/>
+      <ellipse cx="82" cy="124" rx="42" ry="28" fill="#f2c08f"/>
+      <circle cx="82" cy="74" r="36" fill="#f6cfa3"/>
+      <ellipse cx="96" cy="66" rx="12" ry="13" fill="#e6a873"/>
+      <ellipse cx="50" cy="74" rx="13" ry="26" fill="#b87a4b" transform="rotate(18 50 74)"/>
+      <ellipse cx="114" cy="74" rx="13" ry="26" fill="#b87a4b" transform="rotate(-18 114 74)"/>
+      <circle cx="70" cy="70" r="4.5" fill="#2b2b2b"/>
+      <circle cx="95" cy="70" r="4.5" fill="#2b2b2b"/>
+      <circle cx="71.5" cy="68.5" r="1.4" fill="#fff"/>
+      <circle cx="96.5" cy="68.5" r="1.4" fill="#fff"/>
+      <ellipse cx="82" cy="88" rx="17" ry="13" fill="#fff3e4"/>
+      <ellipse cx="82" cy="83" rx="6.5" ry="4.8" fill="#3a2a22"/>
+      <path d="M82 87q-5 7-10 3M82 87q5 7 10 3" fill="none" stroke="#3a2a22" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="82" cy="96" rx="4" ry="5" fill="#ff8a8a"/>
+      <circle cx="62" cy="84" r="5" fill="#ffb3a7" opacity=".7"/>
+      <circle cx="102" cy="84" r="5" fill="#ffb3a7" opacity=".7"/>
+      <path d="M124 34c-6-8-18-4-14 6 2 5 14 12 14 12s12-7 14-12c4-10-8-14-14-6z" fill="#ff8f7a"/>
+    </symbol>
+  </svg>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- ================= НЭВТРЭХ / БҮРТГҮҮЛЭХ ================= -->
+  <div class="auth" id="auth-screen" hidden>
+    <aside class="auth-hero">
+      <a class="brand brand--light" href="#/login"><span class="brand-mark">🐾</span><span class="brand-name">Үрчилье</span></a>
+      <div class="hero-body">
+        <svg class="hero-art" role="img" aria-label="Нохой, муур хоёр"><use href="#art-pets"/></svg>
+        <h2 class="hero-title">Төөрсөн ч, гэргүй ч —<br>бүгд гэртээ харина.</h2>
+        <p class="hero-text">Төөрсөн, олдсон, үрчлүүлэх амьтдын зарлалыг нэг дор цуглуулж, тэднийг хайж буй хүмүүстэй холбоно.</p>
+        <ul class="hero-points">
+          <li><span>💝</span>Шинэ гэр хайж буй амьтдыг төрөл, нас, байршлаар олох</li>
+          <li><span>🔍</span>Төөрсөн амьтны зарлалыг зураг, сүүлд харагдсан газрын мэдээлэлтэй оруулах</li>
+          <li><span>🤝</span>Зарлал нийтлэгчтэй шууд, аюулгүй холбогдох</li>
+        </ul>
+      </div>
+      <p class="hero-foot">Лаб 11 · Хэрэглэгчийн интерфэйс</p>
+    </aside>
+
+    <div class="auth-main">
+      <div class="auth-mobile-top">
+        <a class="brand brand--light" href="#/login"><span class="brand-mark">🐾</span><span class="brand-name">Үрчилье</span></a>
+        <svg class="mobile-art" aria-hidden="true"><use href="#art-pets"/></svg>
+      </div>
+
+      <div class="auth-panel">
+        <nav class="segmented" aria-label="Нэвтрэх эсвэл бүртгүүлэх">
+          <a href="#/login" class="segmented-item" data-seg="login">Нэвтрэх</a>
+          <a href="#/register" class="segmented-item" data-seg="register">Бүртгүүлэх</a>
+        </nav>
+
+        <!-- Нэвтрэх -->
+        <section data-view="login" hidden>
+          <h1 class="view-title" tabindex="-1">Тавтай морил 👋</h1>
+          <p class="view-sub">Зарлалаа удирдах, амьтдын эздтэй холбогдохын тулд нэвтэрнэ үү.</p>
+          <div class="alert" id="login-alert" role="alert" hidden></div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="login-id">Хэрэглэгчийн нэр эсвэл имэйл</label>
+              <input id="login-id" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="bolor эсвэл bolor@mail.mn">
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="login-password">Нууц үг</label>
+                <a href="#/forgot" class="text-link small">Мартсан?</a>
+              </div>
+              <div class="password-wrap">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="••••••••">
+                <button type="button" class="reveal" data-reveal="login-password" aria-label="Нууц үг харуулах" aria-pressed="false"><span aria-hidden="true">👁️</span></button>
+              </div>
+              <p class="caps-hint" id="login-caps" hidden>⇪ Caps Lock асаалттай байна</p>
+            </div>
+            <label class="check"><input type="checkbox" id="login-remember" checked><span>Энэ төхөөрөмж дээр намайг сана</span></label>
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit">Нэвтрэх</button>
+          </form>
+          <p class="switch">Бүртгэлгүй юу? <a href="#/register" class="text-link">Шинээр бүртгүүлэх</a></p>
+        </section>
+
+        <!-- Бүртгүүлэх -->
+        <section data-view="register" hidden>
+          <div class="stepper" aria-hidden="true"><span class="stepper-bar" id="stepper-bar"></span></div>
+          <p class="step-label" id="step-label">Алхам 1 / 2 · Бүртгэлийн мэдээлэл</p>
+          <h1 class="view-title" tabindex="-1" id="register-title">Бүртгэл үүсгэх</h1>
+          <p class="view-sub" id="register-sub">Хэдхэн секундэд бүртгүүлээд зарлалаа оруулаарай.</p>
+          <div class="alert" id="register-alert" role="alert" hidden></div>
+
+          <form id="register-form" novalidate>
+            <div id="reg-step-1">
+              <div class="field">
+                <label for="reg-username">Хэрэглэгчийн нэр</label>
+                <input id="reg-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="bolor_99" aria-describedby="reg-username-error">
+                <p class="field-error" id="reg-username-error"></p>
+              </div>
+              <div class="field">
+                <label for="reg-email">Имэйл</label>
+                <input id="reg-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="name@mail.mn" aria-describedby="reg-email-error">
+                <p class="field-error" id="reg-email-error"></p>
+              </div>
+              <div class="field">
+                <label for="reg-password">Нууц үг</label>
+                <div class="password-wrap">
+                  <input id="reg-password" type="password" autocomplete="new-password" enterkeyhint="next" placeholder="8+ тэмдэгт, үсэг ба тоо" aria-describedby="reg-strength-text reg-password-error">
+                  <button type="button" class="reveal" data-reveal="reg-password" aria-label="Нууц үг харуулах" aria-pressed="false"><span aria-hidden="true">👁️</span></button>
+                </div>
+                <div class="strength" id="reg-strength" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <p class="hint" id="reg-strength-text">Үсэг, тоо, тэмдэгт холивол илүү хүчтэй.</p>
+                <p class="field-error" id="reg-password-error"></p>
+              </div>
+              <div class="field">
+                <label for="reg-confirm">Нууц үг давтах</label>
+                <div class="password-wrap">
+                  <input id="reg-confirm" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="Нууц үгээ дахин оруулна уу" aria-describedby="reg-confirm-error">
+                  <button type="button" class="reveal" data-reveal="reg-confirm" aria-label="Нууц үг харуулах" aria-pressed="false"><span aria-hidden="true">👁️</span></button>
+                </div>
+                <p class="field-error" id="reg-confirm-error"></p>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="reg-next">Үргэлжлүүлэх</button>
+            </div>
+
+            <div id="reg-step-2" hidden>
+              <div class="field">
+                <label for="reg-phone">Утасны дугаар <span class="optional">· заавал биш</span></label>
+                <input id="reg-phone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="next" placeholder="99112233" aria-describedby="reg-phone-hint reg-phone-error">
+                <p class="hint" id="reg-phone-hint">Амьтныг тань олсон хүн шууд холбогдоход тусална.</p>
+                <p class="field-error" id="reg-phone-error"></p>
+              </div>
+              <div class="field">
+                <label for="reg-location">Байршил <span class="optional">· заавал биш</span></label>
+                <select id="reg-location">
+                  <option value="">Сонгох</option>
+                </select>
+              </div>
+              <fieldset class="field">
+                <legend>Юу хийхээр ирсэн бэ?</legend>
+                <div class="chips" id="reg-interests"></div>
+              </fieldset>
+              <label class="check"><input type="checkbox" id="reg-terms"><span>Үйлчилгээний нөхцөл болон нууцлалын бодлогыг зөвшөөрч байна</span></label>
+              <p class="field-error" id="reg-terms-error"></p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-ghost" id="reg-back">Буцах</button>
+                <button type="submit" class="btn btn-primary" id="reg-submit">Бүртгэл үүсгэх</button>
+              </div>
+            </div>
+          </form>
+          <p class="switch">Бүртгэлтэй юу? <a href="#/login" class="text-link">Нэвтрэх</a></p>
+        </section>
+
+        <!-- Нууц үг сэргээх -->
+        <section data-view="forgot" hidden>
+          <a href="#/login" class="back-link">← Нэвтрэх рүү буцах</a>
+          <h1 class="view-title" tabindex="-1">Нууц үгээ мартсан уу?</h1>
+          <p class="view-sub">Бүртгэлтэй имэйлээ оруулбал сэргээх холбоос илгээнэ.</p>
+          <div class="alert" id="forgot-alert" role="alert" hidden></div>
+          <form id="forgot-form" novalidate>
+            <div class="field">
+              <label for="forgot-email">Имэйл</label>
+              <input id="forgot-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" enterkeyhint="send" placeholder="name@mail.mn" aria-describedby="forgot-email-error">
+              <p class="field-error" id="forgot-email-error"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Холбоос илгээх</button>
+          </form>
+        </section>
+      </div>
+      <p class="auth-foot">Демо: өгөгдөл зөвхөн энэ хөтөчид хадгалагдана.</p>
+    </div>
+  </div>
+
+  <!-- ================= НЭВТЭРСНИЙ ДАРААХ АПП ================= -->
+  <div class="app" id="app-screen" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/home"><span class="brand-mark">🐾</span><span class="brand-name">Үрчилье</span></a>
+        <nav class="desktop-nav" aria-label="Үндсэн цэс">
+          <a href="#/home" data-nav="home">Нүүр</a>
+          <a href="../../app/catalog/index.html">Зарлалууд</a>
+          <a href="#/profile" data-nav="profile">Профайл</a>
+        </nav>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary btn-sm desktop-only" data-soon="Зарлал оруулах">＋ Зарлал оруулах</button>
+          <a href="#/profile" class="avatar avatar-sm" id="top-avatar" aria-label="Профайл"></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main" id="app-main">
+      <!-- Нүүр -->
+      <section data-page="home" hidden>
+        <div class="greeting">
+          <div>
+            <p class="greeting-eyebrow" id="home-date"></p>
+            <h1 class="page-title" tabindex="-1">Сайн уу, <span id="home-name"></span> 👋</h1>
+            <p class="greeting-sub">Өнөөдөр хэн нэгэнд гэр олоход туслах сайхан өдөр.</p>
+          </div>
+          <svg class="greeting-art" aria-hidden="true"><use href="#art-pets"/></svg>
+        </div>
+
+        <h2 class="section-heading">Юу хийх вэ?</h2>
+        <div class="actions-grid">
+          <button type="button" class="action-card tone-coral" data-soon="Төөрсөн амьтны зарлал"><span class="action-icon">🔍</span><strong>Төөрсөн амьтны зарлал</strong><small>Зураг, сүүлд харагдсан газар</small></button>
+          <button type="button" class="action-card tone-sky" data-soon="Олдсон амьтан мэдээлэх"><span class="action-icon">📍</span><strong>Олдсон амьтан мэдээлэх</strong><small>Эзнийг нь олоход туслах</small></button>
+          <button type="button" class="action-card tone-butter" data-soon="Үрчлүүлэх зарлал"><span class="action-icon">💝</span><strong>Үрчлүүлэх зарлал оруулах</strong><small>Шинэ гэр хайж буй амьтан</small></button>
+          <a class="action-card tone-green" href="../../app/catalog/index.html"><span class="action-icon">🏡</span><strong>Үрчлэх амьтан хайх</strong><small>Төрөл, нас, байршлаар шүүх</small></a>
+        </div>
+
+        <div class="home-columns">
+          <div class="card">
+            <div class="card-head"><h2 class="card-title">Миний зарлалууд</h2></div>
+            <div class="empty">
+              <span class="empty-icon">🐾</span>
+              <p class="empty-title">Танд одоогоор зарлал алга</p>
+              <p class="empty-text">Төөрсөн амьтнаа хайж байгаа эсвэл үрчлүүлэх амьтантай бол эхний зарлалаа оруулаарай.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-soon="Зарлал оруулах">＋ Зарлал оруулах</button>
+            </div>
+          </div>
+          <div class="card tips">
+            <h2 class="card-title">🛡️ Аюулгүй уулзалт</h2>
+            <ul>
+              <li>Анх уулзахдаа олон нийтийн, гэрэлтэй газар сонго.</li>
+              <li>Амьтныг харалгүйгээр урьдчилгаа төлбөр бүү шилжүүл.</li>
+              <li>Олдсон амьтны эзэн мөн эсэхийг зураг, онцгой шинжээр нь баталгаажуул.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Профайл -->
+      <section data-page="profile" hidden>
+        <h1 class="page-title" tabindex="-1">Профайл</h1>
+
+        <div class="profile-grid">
+          <div class="stack">
+            <div class="card profile-card">
+              <span class="avatar avatar-lg" id="profile-avatar"></span>
+              <div class="profile-id">
+                <p class="profile-name" id="profile-username"></p>
+                <p class="profile-email" id="profile-email"></p>
+                <p class="profile-meta">Төлөв: <span class="badge badge-ok">● Нэвтэрсэн</span></p>
+                <p class="profile-meta" id="profile-joined"></p>
+              </div>
+            </div>
+
+            <form class="card" id="profile-form" novalidate>
+              <h2 class="card-title">Хувийн мэдээлэл</h2>
+              <div class="field">
+                <label for="pf-phone">Утасны дугаар</label>
+                <input id="pf-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="99112233" aria-describedby="pf-phone-error">
+                <p class="field-error" id="pf-phone-error"></p>
+              </div>
+              <div class="field">
+                <label for="pf-location">Байршил</label>
+                <select id="pf-location"><option value="">Сонгоогүй</option></select>
+              </div>
+              <fieldset class="field">
+                <legend>Сонирхол</legend>
+                <div class="chips" id="pf-interests"></div>
+              </fieldset>
+              <button type="submit" class="btn btn-primary">Хадгалах</button>
+            </form>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h2 class="card-title">Сүүлийн нэвтрэх оролдлогууд</h2>
+              <ul class="history" id="history-list"></ul>
+            </div>
+
+            <form class="card" id="password-form" novalidate>
+              <h2 class="card-title">Нууц үг солих</h2>
+              <input type="text" autocomplete="username" id="pw-username" hidden>
+              <div class="field">
+                <label for="pw-current">Одоогийн нууц үг</label>
+                <input id="pw-current" type="password" autocomplete="current-password" aria-describedby="pw-current-error">
+                <p class="field-error" id="pw-current-error"></p>
+              </div>
+              <div class="field">
+                <label for="pw-next">Шинэ нууц үг</label>
+                <input id="pw-next" type="password" autocomplete="new-password" aria-describedby="pw-next-error">
+                <p class="field-error" id="pw-next-error"></p>
+              </div>
+              <div class="field">
+                <label for="pw-confirm">Шинэ нууц үг давтах</label>
+                <input id="pw-confirm" type="password" autocomplete="new-password" aria-describedby="pw-confirm-error">
+                <p class="field-error" id="pw-confirm-error"></p>
+              </div>
+              <button type="submit" class="btn btn-secondary">Нууц үг шинэчлэх</button>
+            </form>
+
+            <div class="card">
+              <h2 class="card-title">Бүртгэл</h2>
+              <div class="btn-row wrap">
+                <button type="button" class="btn btn-secondary" id="logout-btn">Системээс гарах</button>
+                <button type="button" class="btn btn-danger-ghost" id="delete-btn">Бүртгэл устгах</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Гар утасны доод цэс -->
+    <nav class="tabbar" aria-label="Үндсэн цэс">
+      <a href="#/home" data-nav="home"><span aria-hidden="true">🏠</span>Нүүр</a>
+      <a href="../../app/catalog/index.html"><span aria-hidden="true">🔎</span>Хайх</a>
+      <button type="button" class="tabbar-add" data-soon="Зарлал оруулах" aria-label="Зарлал оруулах"><span aria-hidden="true">＋</span></button>
+      <button type="button" data-soon="Мессеж"><span aria-hidden="true">💬</span>Мессеж</button>
+      <a href="#/profile" data-nav="profile"><span aria-hidden="true">👤</span>Профайл</a>
+    </nav>
+  </div>
+
+  <!-- Баталгаажуулах цонх -->
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Бүртгэлээ устгах уу?</h2>
+      <p>Таны профайл болон нэвтрэх түүх энэ төхөөрөмжөөс бүрмөсөн устна. Энэ үйлдлийг буцаах боломжгүй.</p>
+      <div class="btn-row">
+        <button value="cancel" class="btn btn-ghost">Болих</button>
+        <button value="confirm" class="btn btn-danger">Устгах</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/auth-core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
