@@ -14,7 +14,7 @@
 | 8 | Docker | [Ажиллуулах заавар ба cache нотолгоо](lab08/). |
 | 9 | Minikube | [3 Ready Pod ба self-healing туршилт](lab09/). |
 | 10 | Автомат тест | [5 AAA тест, CI screenshot](lab10/). |
-| 11 | Lint ба аудит | [Өмнөх/дараах үр дүн, JSON тайлан](lab11/). |
+| 11 | Lint ба аудит | Үрчилье UI (`lab11-ui`): ESLint 16 → 0, npm audit 18 Moderate → 0, CI-ийн `ui-quality` job. [Тайлан](lab11/). |
 | 12 | AI код ба review | [Хоёр prompt, засвар, 15 тест](lab12/). |
 | 13 | Prometheus, Grafana | [Хэмжүүр, dashboard, alert, нотолгоо](lab13/). |
 | 14 | DORA, ретроспектив | [12 жишиг байршуулалтын 4 хэмжүүр](lab14/), [Excel](lab14/dora-metrics.xlsx) ба [ретроспективийн ноорог](lab14/retrospective.md). Багийн хэлэлцүүлэг, ажлын эзэн ба хугацааг батална. |

@@ -14,6 +14,9 @@ lab11-ui/
 ├── css/styles.css    # Mobile-first загвар
 ├── js/auth-core.js   # Нэвтрэлтийн логик (UI-аас тусдаа, Jest-ээр тестлэх боломжтой)
 ├── js/app.js         # Маршрутчлал, формын үйлдэл, дэлгэц шинэчлэх
+├── js/auth-core.test.js  # Нэвтрэлтийн логикийн Jest тест
+├── eslint.config.mjs # ESLint: кодын чанар ба аюулгүй байдлын дүрэм
+├── package.json      # Хөгжүүлэлтийн хэрэгсэл (ESLint, Jest). Хөтөчид ачаалагдахгүй
 ├── ui-check.py       # Playwright автомат шалгалт
 └── evidence/         # Дэлгэцийн зургууд
 ```
@@ -97,3 +100,14 @@ lab11-ui/
 pip install playwright && playwright install chromium
 python3 ui-check.py "$(pwd)/index.html" evidence
 ```
+
+## Кодын чанар ба аюулгүй байдлын шалгалт (Лаб 11)
+
+```bash
+npm ci
+npm run lint                  # ESLint, 0 алдаа
+npm test                      # Jest, 11 тест
+npm audit --audit-level=high  # 0 эмзэг байдал
+```
+
+Эдгээр нь CI-ийн `UI lint, audit and tests (Lab 11)` job дээр push бүрд ажиллана. Өмнөх/дараах үр дүнг [Лаб 11-ийн тайлан](../lab11/README.md)-аас үзнэ.

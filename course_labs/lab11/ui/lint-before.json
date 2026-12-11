@@ -1,0 +1,199 @@
+[
+  {
+    "filePath": "eslint.config.mjs",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "js/app.js",
+    "messages": [
+      {
+        "ruleId": "no-restricted-properties",
+        "severity": 2,
+        "message": "'innerHTML' is restricted from being used. XSS эрсдэлтэй. textContent эсвэл DOM API ашиглана уу.",
+        "line": 74,
+        "column": 7,
+        "messageId": "restrictedProperty",
+        "endLine": 74,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "no-use-before-define",
+        "severity": 2,
+        "message": "'registerStep' was used before it was defined.",
+        "line": 142,
+        "column": 39,
+        "messageId": "usedBeforeDefined",
+        "endLine": 142,
+        "endColumn": 51
+      },
+      {
+        "ruleId": "consistent-return",
+        "severity": 2,
+        "message": "Expected to return a value at the end of arrow function.",
+        "line": 432,
+        "column": 53,
+        "messageId": "missingReturn",
+        "endLine": 432,
+        "endColumn": 55
+      },
+      {
+        "ruleId": "consistent-return",
+        "severity": 2,
+        "message": "Arrow function expected a return value.",
+        "line": 441,
+        "column": 7,
+        "messageId": "missingReturnValue",
+        "endLine": 441,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "consistent-return",
+        "severity": 2,
+        "message": "Expected to return a value at the end of async arrow function.",
+        "line": 447,
+        "column": 60,
+        "messageId": "missingReturn",
+        "endLine": 447,
+        "endColumn": 62
+      },
+      {
+        "ruleId": "consistent-return",
+        "severity": 2,
+        "message": "Async arrow function expected a return value.",
+        "line": 464,
+        "column": 7,
+        "messageId": "missingReturnValue",
+        "endLine": 464,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "no-alert",
+        "severity": 2,
+        "message": "Unexpected confirm.",
+        "line": 480,
+        "column": 14,
+        "messageId": "unexpected",
+        "endLine": 480,
+        "endColumn": 52
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 7,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "/* Үрчилье — Лаб 11 интерфэйсийн удирдлага */\n(function () {\n  'use strict';\n\n  const A = window.UrchilyeAuth;\n  const store = A.createStore();\n  const device = A.deviceLabel(navigator.userAgent);\n  const $ = (sel, ctx) => (ctx || document).querySelector(sel);\n  const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));\n\n  const AUTH_VIEWS = ['login', 'register', 'forgot'];\n  const APP_PAGES = ['home', 'profile'];\n  const TITLES = {\n    login: 'Нэвтрэх', register: 'Бүртгүүлэх', forgot: 'Нууц үг сэргээх', home: 'Нүүр', profile: 'Профайл'\n  };\n  const INTEREST_ICONS = { 'Үрчлэх': '🏡', 'Үрчлүүлэх': '💝', 'Төөрсөн': '🔍', 'Олдсон': '📍' };\n  const AVATAR_COLORS = ['#2f7a55', '#e07a5f', '#3d7ea6', '#c48a1c', '#8a5cb8', '#2a9d8f'];\n\n  // ---------- Туслах ----------\n  function formatTime(value) {\n    const d = new Date(value);\n    if (Number.isNaN(d.getTime())) return value || '';\n    const pad = (n) => String(n).padStart(2, '0');\n    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;\n  }\n  function formatDate(value) {\n    const d = new Date(value);\n    if (Number.isNaN(d.getTime())) return value || '';\n    return `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}`;\n  }\n  function paintAvatar(el, username) {\n    const name = username || '?';\n    let hash = 0;\n    for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;\n    el.textContent = name.charAt(0).toUpperCase();\n    el.style.background = AVATAR_COLORS[hash % AVATAR_COLORS.length];\n  }\n\n  function toast(message, type) {\n    const region = $('#toast-region');\n    while (region.children.length >= 2) region.firstElementChild.remove();\n    const el = document.createElement('div');\n    el.className = `toast${type === 'error' ? ' error' : ''}`;\n    el.textContent = message;\n    region.appendChild(el);\n    setTimeout(() => {\n      el.classList.add('leaving');\n      el.addEventListener('animationend', () => el.remove(), { once: true });\n      setTimeout(() => el.remove(), 400);\n    }, 3200);\n  }\n\n  function showAlert(el, message, type) {\n    el.textContent = message;\n    el.className = `alert ${type || 'error'}`;\n    el.hidden = false;\n  }\n  function hideAlert(el) { el.hidden = true; }\n\n  function setError(input, message) {\n    input.setAttribute('aria-invalid', String(Boolean(message)));\n    const err = document.getElementById(`${input.id}-error`);\n    if (err) err.textContent = message || '';\n  }\n  function clearErrors(form) {\n    $$('[aria-invalid]', form).forEach((i) => setError(i, ''));\n    $$('.field-error', form).forEach((e) => { e.textContent = ''; });\n  }\n\n  function setBusy(button, busy, label) {\n    if (busy) {\n      button.dataset.label = button.textContent;\n      button.disabled = true;\n      button.innerHTML = '<span class=\"spinner\" aria-hidden=\"true\"></span>';\n      button.append(document.createTextNode(label || 'Түр хүлээнэ үү…'));\n    } else {\n      button.disabled = false;\n      button.textContent = button.dataset.label || button.textContent;\n    }\n  }\n\n  function fillLocations(select) {\n    A.LOCATIONS.forEach((loc) => {\n      const opt = document.createElement('option');\n      opt.value = loc;\n      opt.textContent = loc;\n      select.appendChild(opt);\n    });\n  }\n  function fillChips(container, name) {\n    A.INTERESTS.forEach((value) => {\n      const label = document.createElement('label');\n      label.className = 'chip';\n      const input = document.createElement('input');\n      input.type = 'checkbox';\n      input.name = name;\n      input.value = value;\n      const span = document.createElement('span');\n      span.textContent = `${INTEREST_ICONS[value]} ${value}`;\n      label.append(input, span);\n      container.appendChild(label);\n    });\n  }\n  const checkedValues = (name) => $$(`input[name=\"${name}\"]:checked`).map((i) => i.value);\n\n  // ---------- Маршрутчлал (#/login, #/register, #/forgot, #/home, #/profile) ----------\n  function currentRoute() {\n    return (location.hash.replace(/^#\\/?/, '') || '').split(/[/?]/)[0];\n  }\n\n  function route() {\n    const requested = currentRoute();\n    const user = store.currentUser();\n    if (!user) {\n      const view = AUTH_VIEWS.includes(requested) ? requested : 'login';\n      if (requested !== view) history.replaceState(null, '', `#/${view}`);\n      showAuth(view);\n    } else {\n      const page = APP_PAGES.includes(requested) ? requested : 'home';\n      if (requested !== page) history.replaceState(null, '', `#/${page}`);\n      showApp(page, user);\n    }\n  }\n\n  let firstRender = true;\n  function focusHeading(container) {\n    if (firstRender) { firstRender = false; return; }\n    const h = $('h1', container);\n    if (h) h.focus({ preventScroll: true });\n  }\n\n  function showAuth(view) {\n    document.body.classList.add('auth-active');\n    $('#auth-screen').hidden = false;\n    $('#app-screen').hidden = true;\n    $$('[data-view]').forEach((s) => { s.hidden = s.dataset.view !== view; });\n    $$('[data-seg]').forEach((a) => {\n      if (a.dataset.seg === view) a.setAttribute('aria-current', 'page');\n      else a.removeAttribute('aria-current');\n    });\n    $('.segmented').hidden = view === 'forgot';\n    if (view === 'register') showStep(registerStep);\n    document.title = `${TITLES[view]} · Үрчилье`;\n    window.scrollTo(0, 0);\n    focusHeading($(`[data-view=\"${view}\"]`));\n  }\n\n  function showApp(page, user) {\n    document.body.classList.remove('auth-active');\n    $('#auth-screen').hidden = true;\n    $('#app-screen').hidden = false;\n    $$('[data-page]').forEach((s) => { s.hidden = s.dataset.page !== page; });\n    $$('[data-nav]').forEach((a) => {\n      if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');\n      else a.removeAttribute('aria-current');\n    });\n    paintAvatar($('#top-avatar'), user.username);\n    if (page === 'home') renderHome(user);\n    if (page === 'profile') renderProfile(user);\n    document.title = `${TITLES[page]} · Үрчилье`;\n    window.scrollTo(0, 0);\n    focusHeading($(`[data-page=\"${page}\"]`));\n  }\n\n  window.addEventListener('hashchange', route);\n\n  // ---------- Нийтлэг ----------\n  $$('[data-reveal]').forEach((btn) => {\n    btn.addEventListener('click', () => {\n      const input = document.getElementById(btn.dataset.reveal);\n      const show = input.type === 'password';\n      input.type = show ? 'text' : 'password';\n      btn.setAttribute('aria-pressed', String(show));\n      btn.setAttribute('aria-label', show ? 'Нууц үг нуух' : 'Нууц үг харуулах');\n      input.focus();\n    });\n  });\n\n  document.addEventListener('click', (e) => {\n    const soon = e.target.closest('[data-soon]');\n    if (soon) toast(`«${soon.dataset.soon}» хэсэг дараагийн хувилбарт нэмэгдэнэ 🐾`);\n  });\n\n  // ---------- Нэвтрэх ----------\n  const loginForm = $('#login-form');\n  const loginId = $('#login-id');\n  const loginPw = $('#login-password');\n  const loginBtn = $('#login-submit');\n  const loginAlert = $('#login-alert');\n  let lockTimer = null;\n\n  loginPw.addEventListener('keyup', (e) => {\n    if (typeof e.getModifierState === 'function') $('#login-caps').hidden = !e.getModifierState('CapsLock');\n  });\n  loginId.addEventListener('keydown', (e) => {\n    if (e.key === 'Enter' && !loginPw.value) { e.preventDefault(); loginPw.focus(); }\n  });\n\n  function startLockCountdown(seconds) {\n    clearInterval(lockTimer);\n    let left = seconds;\n    loginBtn.disabled = true;\n    const tick = () => {\n      if (left <= 0) {\n        clearInterval(lockTimer);\n        loginBtn.disabled = false;\n        loginBtn.textContent = 'Нэвтрэх';\n        hideAlert(loginAlert);\n        return;\n      }\n      loginBtn.textContent = `${left} секундын дараа оролдоно уу`;\n      left -= 1;\n    };\n    tick();\n    lockTimer = setInterval(tick, 1000);\n  }\n\n  loginForm.addEventListener('submit', async (e) => {\n    e.preventDefault();\n    hideAlert(loginAlert);\n    const id = loginId.value.trim();\n    const pw = loginPw.value;\n    if (!id || !pw) {\n      showAlert(loginAlert, 'Хэрэглэгчийн нэр эсвэл нууц үг хоосон байна');\n      (id ? loginPw : loginId).focus();\n      return;\n    }\n    setBusy(loginBtn, true, 'Шалгаж байна…');\n    const res = await store.login(id, pw, { remember: $('#login-remember').checked, device });\n    setBusy(loginBtn, false);\n\n    if (res.ok) {\n      loginForm.reset();\n      $('#login-caps').hidden = true;\n      location.hash = '#/home';\n      toast(`Тавтай морил, ${res.user.username}! 🎉`);\n      return;\n    }\n    if (res.reason === 'locked') {\n      showAlert(loginAlert, 'Олон удаа буруу оруулсан тул түр хаагдлаа. Аюулгүй байдлын үүднээс 1 минут хүлээнэ үү.');\n      startLockCountdown(res.retryIn);\n      return;\n    }\n    const extra = res.remaining <= 2 ? ` Дахиад ${res.remaining} оролдлого үлдлээ.` : '';\n    showAlert(loginAlert, `Хэрэглэгчийн нэр эсвэл нууц үг буруу байна.${extra}`);\n    loginPw.select();\n  });\n\n  // ---------- Бүртгүүлэх (2 алхам) ----------\n  const regForm = $('#register-form');\n  const regAlert = $('#register-alert');\n  const reg = {\n    username: $('#reg-username'), email: $('#reg-email'), password: $('#reg-password'),\n    confirm: $('#reg-confirm'), phone: $('#reg-phone'), location: $('#reg-location'), terms: $('#reg-terms')\n  };\n  let registerStep = 1;\n  fillLocations(reg.location);\n  fillLocations($('#pf-location'));\n  fillChips($('#reg-interests'), 'reg-interest');\n  fillChips($('#pf-interests'), 'pf-interest');\n\n  function showStep(step) {\n    registerStep = step;\n    $('#reg-step-1').hidden = step !== 1;\n    $('#reg-step-2').hidden = step !== 2;\n    $('#stepper-bar').style.width = step === 1 ? '50%' : '100%';\n    $('#step-label').textContent = step === 1 ? 'Алхам 1 / 2 · Бүртгэлийн мэдээлэл' : 'Алхам 2 / 2 · Танилцуулга';\n    $('#register-title').textContent = step === 1 ? 'Бүртгэл үүсгэх' : 'Бараг боллоо! 🐾';\n    $('#register-sub').textContent = step === 1\n      ? 'Хэдхэн секундэд бүртгүүлээд зарлалаа оруулаарай.'\n      : 'Эдгээр мэдээлэл таны зарлалыг хүмүүст илүү ойлгомжтой болгоно.';\n  }\n\n  const step1Rules = [\n    [reg.username, () => A.validators.username(reg.username.value) || (store.isTaken('username', reg.username.value) ? 'Энэ нэр бүртгэгдсэн байна' : '')],\n    [reg.email, () => A.validators.email(reg.email.value) || (store.isTaken('email', reg.email.value) ? 'Энэ имэйлээр бүртгэл үүссэн байна' : '')],\n    [reg.password, () => A.validators.password(reg.password.value)],\n    [reg.confirm, () => A.validators.confirm(reg.password.value, reg.confirm.value)]\n  ];\n  const allRules = step1Rules.concat([[reg.phone, () => A.validators.phone(reg.phone.value)]]);\n\n  // Талбараас гарах үед шалгах, засах үед алдааг шинэчлэх\n  allRules.forEach(([input, rule]) => {\n    input.addEventListener('blur', (e) => {\n      // Товч дарахад алдааны мөр гарч товчийг түлхэхээс сэргийлнэ (submit өөрөө шалгана)\n      const next = e.relatedTarget;\n      if (next && (next.type === 'submit' || next.id === 'reg-back')) return;\n      setTimeout(() => { if (input.value) setError(input, rule()); }, 150);\n    });\n    input.addEventListener('input', () => {\n      if (input.getAttribute('aria-invalid') === 'true') setError(input, rule());\n    });\n  });\n  reg.phone.addEventListener('input', () => { reg.phone.value = reg.phone.value.replace(/\\D/g, '').slice(0, 8); });\n  $('#pf-phone').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\\D/g, '').slice(0, 8); });\n\n  const STRENGTH_TEXT = ['Үсэг, тоо, тэмдэгт холивол илүү хүчтэй.', 'Сул нууц үг', 'Дунд зэрэг', 'Сайн нууц үг', 'Маш хүчтэй 💪'];\n  reg.password.addEventListener('input', () => {\n    const level = A.passwordStrength(reg.password.value);\n    $('#reg-strength').dataset.level = String(level);\n    $('#reg-strength-text').textContent = STRENGTH_TEXT[level];\n    if (reg.confirm.value && reg.confirm.getAttribute('aria-invalid') === 'true') {\n      setError(reg.confirm, A.validators.confirm(reg.password.value, reg.confirm.value));\n    }\n  });\n\n  function validate(rules) {\n    let first = null;\n    rules.forEach(([input, rule]) => {\n      const msg = rule();\n      setError(input, msg);\n      if (msg && !first) first = input;\n    });\n    return first;\n  }\n\n  $('#reg-back').addEventListener('click', () => { hideAlert(regAlert); showStep(1); reg.username.focus(); });\n\n  regForm.addEventListener('submit', async (e) => {\n    e.preventDefault();\n    hideAlert(regAlert);\n\n    if (registerStep === 1) {\n      const invalid = validate(step1Rules);\n      if (invalid) { invalid.focus(); return; }\n      showStep(2);\n      reg.phone.focus();\n      return;\n    }\n\n    const invalid = validate([[reg.phone, () => A.validators.phone(reg.phone.value)]]);\n    const termsMsg = reg.terms.checked ? '' : 'Үргэлжлүүлэхийн тулд нөхцөлийг зөвшөөрнө үү';\n    $('#reg-terms-error').textContent = termsMsg;\n    if (invalid || termsMsg) { (invalid || reg.terms).focus(); return; }\n\n    const btn = $('#reg-submit');\n    setBusy(btn, true, 'Үүсгэж байна…');\n    const password = reg.password.value;\n    const res = await store.register({\n      username: reg.username.value, email: reg.email.value, phone: reg.phone.value,\n      location: reg.location.value, interests: checkedValues('reg-interest'),\n      password, confirm: reg.confirm.value\n    });\n    if (!res.ok) {\n      setBusy(btn, false);\n      // Нэр/имэйл энэ хооронд давхцсан бол эхний алхам руу буцаана\n      showStep(1);\n      Object.entries(res.errors).forEach(([k, msg]) => { if (reg[k]) setError(reg[k], msg); });\n      showAlert(regAlert, 'Зарим мэдээллийг засна уу');\n      return;\n    }\n    // Бүртгүүлсний дараа автоматаар нэвтрүүлнэ\n    await store.login(res.user.username, password, { remember: true, device });\n    setBusy(btn, false);\n    regForm.reset();\n    $('#reg-strength').dataset.level = '0';\n    $('#reg-strength-text').textContent = STRENGTH_TEXT[0];\n    clearErrors(regForm);\n    showStep(1);\n    location.hash = '#/home';\n    toast('Бүртгэл амжилттай үүслээ! Үрчильед тавтай морил 🎉');\n  });\n\n  // ---------- Нууц үг сэргээх ----------\n  $('#forgot-form').addEventListener('submit', (e) => {\n    e.preventDefault();\n    const input = $('#forgot-email');\n    const msg = A.validators.email(input.value);\n    setError(input, msg);\n    if (msg) { input.focus(); return; }\n    // Бүртгэл байгаа эсэхийг илчлэхгүй ерөнхий хариу\n    showAlert($('#forgot-alert'),\n      'Хэрэв энэ имэйлээр бүртгэл байгаа бол сэргээх холбоос илгээгдэнэ. Демо хувилбарт имэйл илгээх нь сервер холбогдсоны дараа ажиллана.', 'info');\n    input.value = '';\n  });\n\n  // ---------- Нүүр ----------\n  function renderHome(user) {\n    $('#home-name').textContent = user.username;\n    const d = new Date();\n    const days = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];\n    $('#home-date').textContent = `${d.getMonth() + 1}-р сарын ${d.getDate()}, ${days[d.getDay()]} гараг`;\n  }\n\n  // ---------- Профайл ----------\n  function renderProfile(user) {\n    paintAvatar($('#profile-avatar'), user.username);\n    $('#profile-username').textContent = user.username;\n    $('#profile-email').textContent = user.email;\n    $('#profile-joined').textContent = `Бүртгүүлсэн: ${formatDate(user.joined)}`;\n    $('#pw-username').value = user.username;\n\n    const pf = $('#profile-form');\n    clearErrors(pf);\n    $('#pf-phone').value = user.phone || '';\n    $('#pf-location').value = user.location || '';\n    $$('input[name=\"pf-interest\"]').forEach((c) => { c.checked = (user.interests || []).includes(c.value); });\n\n    const list = $('#history-list');\n    list.replaceChildren();\n    const items = store.historyFor(user.username, 5);\n    if (!items.length) {\n      const li = document.createElement('li');\n      li.className = 'history-empty';\n      li.textContent = 'Нэвтрэх түүх олдсонгүй';\n      list.appendChild(li);\n      return;\n    }\n    items.forEach((h) => {\n      const li = document.createElement('li');\n      const icon = document.createElement('span');\n      icon.className = 'history-icon';\n      icon.setAttribute('aria-hidden', 'true');\n      icon.textContent = /Утас|Таблет/.test(h.device || '') ? '📱' : '💻';\n      const main = document.createElement('div');\n      main.className = 'history-main';\n      const dev = document.createElement('p');\n      dev.className = 'history-device';\n      dev.textContent = h.device || 'Тодорхойгүй төхөөрөмж';\n      const time = document.createElement('p');\n      time.className = 'history-time';\n      time.textContent = formatTime(h.time);\n      main.append(dev, time);\n      const badge = document.createElement('span');\n      badge.className = `badge ${h.success ? 'badge-ok' : 'badge-fail'}`;\n      badge.textContent = h.success ? 'Амжилттай' : 'Амжилтгүй';\n      li.append(icon, main, badge);\n      list.appendChild(li);\n    });\n  }\n\n  $('#profile-form').addEventListener('submit', (e) => {\n    e.preventDefault();\n    const user = store.currentUser();\n    if (!user) return route();\n    const res = store.updateProfile(user.id, {\n      phone: $('#pf-phone').value, location: $('#pf-location').value, interests: checkedValues('pf-interest')\n    });\n    if (!res.ok) {\n      if (res.errors.phone) { setError($('#pf-phone'), res.errors.phone); $('#pf-phone').focus(); }\n      return;\n    }\n    setError($('#pf-phone'), '');\n    toast('Мэдээлэл хадгалагдлаа ✅');\n  });\n\n  $('#password-form').addEventListener('submit', async (e) => {\n    e.preventDefault();\n    const form = e.currentTarget;\n    const user = store.currentUser();\n    if (!user) return route();\n    clearErrors(form);\n    const fields = { current: $('#pw-current'), next: $('#pw-next'), confirm: $('#pw-confirm') };\n    const btn = $('button[type=\"submit\"]', form);\n    setBusy(btn, true, 'Шинэчилж байна…');\n    const res = await store.changePassword(user.id, fields.current.value, fields.next.value, fields.confirm.value);\n    setBusy(btn, false);\n    if (!res.ok) {\n      let first = null;\n      Object.entries(res.errors).forEach(([k, msg]) => {\n        if (fields[k]) { setError(fields[k], msg); if (!first) first = fields[k]; }\n      });\n      if (first) first.focus();\n      return;\n    }\n    form.reset();\n    $('#pw-username').value = user.username;\n    toast('Нууц үг амжилттай солигдлоо 🔒');\n  });\n\n  $('#logout-btn').addEventListener('click', () => {\n    store.logout();\n    location.hash = '#/login';\n    toast('Системээс гарлаа. Дахин уулзъя! 👋');\n  });\n\n  const dialog = $('#confirm-dialog');\n  $('#delete-btn').addEventListener('click', () => {\n    if (typeof dialog.showModal === 'function') dialog.showModal();\n    else if (window.confirm('Бүртгэлээ устгах уу?')) dialog.dispatchEvent(new Event('fake-confirm'));\n  });\n  function deleteAccount() {\n    const user = store.currentUser();\n    if (user) store.deleteUser(user.id);\n    location.hash = '#/register';\n    toast('Бүртгэл устгагдлаа');\n  }\n  dialog.addEventListener('close', () => { if (dialog.returnValue === 'confirm') deleteAccount(); dialog.returnValue = ''; });\n  dialog.addEventListener('fake-confirm', deleteAccount);\n\n  // Өөр таб дээр гарсан/нэвтэрсэн бол энэ табыг шинэчилнэ\n  window.addEventListener('storage', (e) => {\n    if (e.key === A.KEYS.session || e.key === A.KEYS.users) route();\n  });\n\n  route();\n})();\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "js/auth-core.js",
+    "messages": [
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'v'.",
+        "line": 32,
+        "column": 7,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 32,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'v'.",
+        "line": 38,
+        "column": 7,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 38,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'v'.",
+        "line": 44,
+        "column": 7,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 44,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'v'.",
+        "line": 50,
+        "column": 7,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 50,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'ua'.",
+        "line": 98,
+        "column": 5,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 98,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'e' is defined but never used.",
+        "line": 118,
+        "column": 14,
+        "messageId": "unusedVar",
+        "endLine": 118,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 2,
+        "message": "'e' is defined but never used.",
+        "line": 132,
+        "column": 14,
+        "messageId": "unusedVar",
+        "endLine": 132,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'options'.",
+        "line": 138,
+        "column": 5,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 138,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "no-param-reassign",
+        "severity": 2,
+        "message": "Assignment to function parameter 'opts'.",
+        "line": 204,
+        "column": 7,
+        "messageId": "assignmentToFunctionParam",
+        "endLine": 204,
+        "endColumn": 11
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 9,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "/*\n * Үрчилье — нэвтрэлтийн логик (UI-аас тусдаа).\n * Хөтчид window.UrchilyeAuth, Node/Jest-д module.exports хэлбэрээр ашиглана.\n * Анхаар: энэ нь хөтөч дээрх демо. Бодит системд бүртгэл, хэш, сесс сервер талд байна.\n */\n(function (root, factory) {\n  const api = factory(root);\n  if (typeof module === 'object' && module.exports) module.exports = api;\n  else root.UrchilyeAuth = api;\n})(typeof window !== 'undefined' ? window : globalThis, function (root) {\n  'use strict';\n\n  const KEYS = {\n    users: 'urchilye.users',\n    history: 'urchilye.loginHistory',\n    session: 'urchilye.session',\n    lockouts: 'urchilye.lockouts'\n  };\n  const MAX_ATTEMPTS = 5;\n  const LOCK_MS = 60 * 1000;\n  const HISTORY_LIMIT = 200;\n\n  const LOCATIONS = [\n    'Баянгол', 'Баянзүрх', 'Сонгинохайрхан', 'Сүхбаатар', 'Хан-Уул',\n    'Чингэлтэй', 'Налайх', 'Багануур', 'Багахангай', 'Орон нутаг'\n  ];\n  const INTERESTS = ['Үрчлэх', 'Үрчлүүлэх', 'Төөрсөн', 'Олдсон'];\n\n  // ---------- Баталгаажуулалт ----------\n  const validators = {\n    username(v) {\n      v = (v || '').trim();\n      if (!v) return 'Хэрэглэгчийн нэрээ оруулна уу';\n      if (!/^[A-Za-z0-9_]{3,20}$/.test(v)) return '3–20 тэмдэгт: латин үсэг, тоо, доогуур зураас';\n      return '';\n    },\n    email(v) {\n      v = (v || '').trim();\n      if (!v) return 'Имэйл хаягаа оруулна уу';\n      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(v)) return 'Имэйл хаягийн хэлбэр буруу байна';\n      return '';\n    },\n    phone(v) {\n      v = (v || '').replace(/\\s/g, '');\n      if (!v) return '';\n      if (!/^[0-9]{8}$/.test(v)) return 'Утасны дугаар 8 оронтой тоо байна';\n      return '';\n    },\n    password(v) {\n      v = v || '';\n      if (!v) return 'Нууц үгээ оруулна уу';\n      if (v.length < 8) return 'Хамгийн багадаа 8 тэмдэгт байна';\n      if (!/[A-Za-z]/.test(v) || !/[0-9]/.test(v)) return 'Үсэг болон тоо хоёуланг агуулна уу';\n      return '';\n    },\n    confirm(password, confirmValue) {\n      if (!confirmValue) return 'Нууц үгээ дахин оруулна уу';\n      if (password !== confirmValue) return 'Нууц үгүүд тохирохгүй байна';\n      return '';\n    }\n  };\n\n  function passwordStrength(pw) {\n    if (!pw) return 0;\n    let score = 0;\n    if (pw.length >= 8) score++;\n    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;\n    if (/[0-9]/.test(pw)) score++;\n    if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score++;\n    return Math.max(1, score);\n  }\n\n  // ---------- Хэш ----------\n  function toHex(bytes) {\n    return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');\n  }\n\n  function makeSalt() {\n    const arr = new Uint8Array(16);\n    if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(arr);\n    else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);\n    return toHex(arr);\n  }\n\n  async function hashPassword(password, salt) {\n    const text = `${salt}:${password}`;\n    if (root.crypto && root.crypto.subtle && typeof TextEncoder !== 'undefined') {\n      const buf = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));\n      return toHex(new Uint8Array(buf));\n    }\n    let h = 5381;\n    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;\n    return `djb2-${h.toString(16)}`;\n  }\n\n  // ---------- Төхөөрөмж ----------\n  function deviceLabel(ua) {\n    ua = ua || '';\n    let kind = 'Компьютер';\n    if (/iPad|Tablet/i.test(ua)) kind = 'Таблет';\n    else if (/iPhone|Android.*Mobile|Mobile/i.test(ua)) kind = 'Утас';\n    let browser = 'Хөтөч';\n    if (/Edg\\//.test(ua)) browser = 'Edge';\n    else if (/Firefox\\//.test(ua)) browser = 'Firefox';\n    else if (/Chrome\\//.test(ua)) browser = 'Chrome';\n    else if (/Safari\\//.test(ua)) browser = 'Safari';\n    return `${kind} · ${browser}`;\n  }\n\n  // ---------- Хадгалалт ----------\n  function safeStorage(getter) {\n    try {\n      const s = getter();\n      const probe = '__urchilye_probe__';\n      s.setItem(probe, '1');\n      s.removeItem(probe);\n      return s;\n    } catch (e) {\n      const mem = new Map();\n      return {\n        getItem: (k) => (mem.has(k) ? mem.get(k) : null),\n        setItem: (k, v) => mem.set(k, String(v)),\n        removeItem: (k) => mem.delete(k)\n      };\n    }\n  }\n\n  function readJSON(storage, key, fallback) {\n    try {\n      const raw = storage.getItem(key);\n      return raw ? JSON.parse(raw) : fallback;\n    } catch (e) {\n      return fallback;\n    }\n  }\n\n  function createStore(options) {\n    options = options || {};\n    const local = options.local || safeStorage(() => root.localStorage);\n    const session = options.session || safeStorage(() => root.sessionStorage);\n    const now = options.now || (() => Date.now());\n\n    const getUsers = () => readJSON(local, KEYS.users, []);\n    const saveUsers = (users) => local.setItem(KEYS.users, JSON.stringify(users));\n    const getHistory = () => readJSON(local, KEYS.history, []);\n    const saveHistory = (h) => local.setItem(KEYS.history, JSON.stringify(h.slice(0, HISTORY_LIMIT)));\n    const getLocks = () => readJSON(local, KEYS.lockouts, {});\n    const saveLocks = (l) => local.setItem(KEYS.lockouts, JSON.stringify(l));\n\n    function findUser(identifier) {\n      const key = (identifier || '').trim().toLowerCase();\n      if (!key) return null;\n      return getUsers().find((u) => u.username.toLowerCase() === key || u.email === key) || null;\n    }\n\n    function isTaken(field, value) {\n      const v = (value || '').trim().toLowerCase();\n      return getUsers().some((u) => (field === 'email' ? u.email : u.username.toLowerCase()) === v);\n    }\n\n    function addHistory(username, success, device) {\n      const h = getHistory();\n      h.unshift({ id: `${now()}-${Math.random().toString(36).slice(2, 7)}`, username, time: new Date(now()).toISOString(), success, device: device || '' });\n      saveHistory(h);\n    }\n\n    function setSession(userId, remember) {\n      local.removeItem(KEYS.session);\n      session.removeItem(KEYS.session);\n      (remember ? local : session).setItem(KEYS.session, JSON.stringify(userId));\n    }\n\n    async function register(data) {\n      const errors = {};\n      const username = (data.username || '').trim();\n      const email = (data.email || '').trim().toLowerCase();\n      const phone = (data.phone || '').replace(/\\s/g, '');\n      [['username', validators.username(username)], ['email', validators.email(email)], ['phone', validators.phone(phone)],\n        ['password', validators.password(data.password)], ['confirm', validators.confirm(data.password, data.confirm)]]\n        .forEach(([k, msg]) => { if (msg) errors[k] = msg; });\n      if (!errors.username && isTaken('username', username)) errors.username = 'Энэ нэр бүртгэгдсэн байна';\n      if (!errors.email && isTaken('email', email)) errors.email = 'Энэ имэйлээр бүртгэл үүссэн байна';\n      if (Object.keys(errors).length) return { ok: false, errors };\n\n      const salt = makeSalt();\n      const user = {\n        id: `${now()}${Math.floor(Math.random() * 1000)}`,\n        username,\n        email,\n        phone,\n        location: LOCATIONS.includes(data.location) ? data.location : '',\n        interests: (data.interests || []).filter((i) => INTERESTS.includes(i)),\n        salt,\n        password: await hashPassword(data.password, salt),\n        joined: new Date(now()).toISOString()\n      };\n      const users = getUsers();\n      users.push(user);\n      saveUsers(users);\n      return { ok: true, user };\n    }\n\n    async function login(identifier, password, opts) {\n      opts = opts || {};\n      const key = (identifier || '').trim().toLowerCase();\n      const user = findUser(key);\n      const lockKey = user ? user.username.toLowerCase() : key;\n      const locks = getLocks();\n      const lock = locks[lockKey] || { count: 0, until: 0 };\n\n      if (lock.until > now()) {\n        return { ok: false, reason: 'locked', retryIn: Math.ceil((lock.until - now()) / 1000) };\n      }\n\n      const ok = Boolean(user) && (await hashPassword(password || '', user.salt)) === user.password;\n      addHistory(user ? user.username : (identifier || '').trim(), ok, opts.device);\n\n      if (ok) {\n        delete locks[lockKey];\n        saveLocks(locks);\n        setSession(user.id, opts.remember !== false);\n        return { ok: true, user };\n      }\n\n      lock.count += 1;\n      if (lock.count >= MAX_ATTEMPTS) {\n        lock.count = 0;\n        lock.until = now() + LOCK_MS;\n        locks[lockKey] = lock;\n        saveLocks(locks);\n        return { ok: false, reason: 'locked', retryIn: Math.ceil(LOCK_MS / 1000) };\n      }\n      locks[lockKey] = lock;\n      saveLocks(locks);\n      return { ok: false, reason: 'invalid', remaining: MAX_ATTEMPTS - lock.count };\n    }\n\n    function currentUser() {\n      const id = readJSON(session, KEYS.session, null) ?? readJSON(local, KEYS.session, null);\n      if (id === null || id === undefined) return null;\n      return getUsers().find((u) => String(u.id) === String(id)) || null;\n    }\n\n    function logout() {\n      local.removeItem(KEYS.session);\n      session.removeItem(KEYS.session);\n    }\n\n    function historyFor(username, limit) {\n      const name = (username || '').toLowerCase();\n      return getHistory()\n        .filter((h) => (h.username || '').toLowerCase() === name)\n        .slice(0, limit || 5)\n        .map((h) => ({\n          ...h,\n          // Хуучин (лаб 11-ийн анхны) хувилбарын бичлэгийг дэмжинэ\n          success: typeof h.success === 'boolean' ? h.success : h.status === 'Амжилттай',\n          time: h.time || h.timestamp\n        }));\n    }\n\n    function updateProfile(id, patch) {\n      const phone = (patch.phone || '').replace(/\\s/g, '');\n      const phoneError = validators.phone(phone);\n      if (phoneError) return { ok: false, errors: { phone: phoneError } };\n      const users = getUsers();\n      const user = users.find((u) => String(u.id) === String(id));\n      if (!user) return { ok: false, errors: { form: 'Хэрэглэгч олдсонгүй' } };\n      user.phone = phone;\n      user.location = LOCATIONS.includes(patch.location) ? patch.location : '';\n      user.interests = (patch.interests || []).filter((i) => INTERESTS.includes(i));\n      saveUsers(users);\n      return { ok: true, user };\n    }\n\n    async function changePassword(id, current, next, confirmValue) {\n      const users = getUsers();\n      const user = users.find((u) => String(u.id) === String(id));\n      if (!user) return { ok: false, errors: { form: 'Хэрэглэгч олдсонгүй' } };\n      if ((await hashPassword(current || '', user.salt)) !== user.password) {\n        return { ok: false, errors: { current: 'Одоогийн нууц үг буруу байна' } };\n      }\n      const errors = {};\n      const nextErr = validators.password(next);\n      if (nextErr) errors.next = nextErr;\n      else if (next === current) errors.next = 'Шинэ нууц үг хуучнаасаа ялгаатай байх ёстой';\n      const confirmErr = validators.confirm(next, confirmValue);\n      if (confirmErr) errors.confirm = confirmErr;\n      if (Object.keys(errors).length) return { ok: false, errors };\n      user.salt = makeSalt();\n      user.password = await hashPassword(next, user.salt);\n      saveUsers(users);\n      return { ok: true };\n    }\n\n    function deleteUser(id) {\n      const users = getUsers();\n      const user = users.find((u) => String(u.id) === String(id));\n      if (!user) return false;\n      saveUsers(users.filter((u) => u !== user));\n      const name = user.username.toLowerCase();\n      saveHistory(getHistory().filter((h) => (h.username || '').toLowerCase() !== name));\n      logout();\n      return true;\n    }\n\n    return { findUser, isTaken, register, login, currentUser, logout, historyFor, updateProfile, changePassword, deleteUser };\n  }\n\n  return {\n    KEYS, MAX_ATTEMPTS, LOCK_MS, LOCATIONS, INTERESTS,\n    validators, passwordStrength, hashPassword, makeSalt, deviceLabel, createStore\n  };\n});\n",
+    "usedDeprecatedRules": []
+  }
+]

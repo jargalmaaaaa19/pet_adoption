@@ -1,0 +1,19 @@
+# Лаб 11: хамаарлын эмзэг байдлыг долоо хоног бүр шалгаж, засварын PR нээнэ
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /course_labs/lab11-ui
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /app/catalog
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

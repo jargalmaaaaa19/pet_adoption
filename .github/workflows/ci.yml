@@ -70,6 +70,36 @@ jobs:
         working-directory: app/catalog
         run: npm test
 
+  ui-quality:
+    name: UI lint, audit and tests (Lab 11)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course_labs/lab11-ui
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: course_labs/lab11-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint UI code (ESLint)
+        run: npm run lint
+
+      - name: Audit UI dependencies
+        run: npm audit --audit-level=high
+
+      - name: Run UI unit tests (Jest)
+        run: npm test
+
   security-scan:
     name: Python dependency security scan
     runs-on: ubuntu-latest
@@ -91,14 +121,16 @@ jobs:
   notify-on-failure:
     name: Email on test failure
     runs-on: ubuntu-latest
-    needs: [python-tests, jest-tests, security-scan]
+    needs: [python-tests, jest-tests, ui-quality, security-scan]
     if: >-
       always() &&
       (needs.python-tests.result == 'failure' ||
        needs.jest-tests.result == 'failure' ||
+       needs.ui-quality.result == 'failure' ||
        needs.security-scan.result == 'failure' ||
        needs.python-tests.result == 'cancelled' ||
        needs.jest-tests.result == 'cancelled' ||
+       needs.ui-quality.result == 'cancelled' ||
        needs.security-scan.result == 'cancelled')
     env:
       EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}
