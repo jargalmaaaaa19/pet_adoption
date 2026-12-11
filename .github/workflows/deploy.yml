@@ -131,7 +131,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash "$SCRIPTS/wait-artifact.sh" "${{ github.repository }}" "${{ github.run_id }}" pages-staging
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - name: GitHub Pages руу байршуулах
         uses: actions/deploy-pages@v4
@@ -202,7 +202,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash "$SCRIPTS/wait-artifact.sh" "${{ github.repository }}" "${{ github.run_id }}" pages-production
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - name: GitHub Pages руу байршуулах
         uses: actions/deploy-pages@v4
