@@ -58,7 +58,9 @@ python -m pytest course_labs/lab06 course_labs/lab07/pet_models
 
 Хангамжийн гинжний халдлагын судалгаа. Тайланд Log4Shell, xz utils, SBOM, SLSA, EU Cyber Resilience Act-ийг хамруулсан.
 
-[PDF тайлан](Bag_08/F.CSA316_Bag08_Software_Supply_Chain_Report.pdf) · [Илтгэлийн яриа](Bag_08/Bag_08_iltgeliin_yaria.docx) · [CycloneDX SBOM хавсралт](Bag_08/pet-adoption-catalog.cdx.json)
+[PDF тайлан](Bag_08/F.CSA316_Bag08_Software_Supply_Chain_Report.pdf) · [8-р багийн Canva илтгэл](https://www.canva.com/design/DAHdUwgVABA/BcK0BQwkU2qpaF3tIY4Dxg/edit) · [Илтгэлийн ярианы ноорог](Bag_08/Bag_08_iltgeliin_yaria.docx) · [CycloneDX SBOM](Bag_08/pet-adoption-catalog.cdx.json)
+
+Шалгалтын нотолгоо: [npm audit-ийн үр дүн](Bag_08/pet-adoption-npm-audit.json) · [CycloneDX 1.7 схемийн баталгаажуулалт](Bag_08/pet-adoption-sbom-validation.json).
 
 ## Баг
 

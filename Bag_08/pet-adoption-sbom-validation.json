@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-09T22:40:21.1061307+08:00",
+  "tool": "CycloneDX CLI",
+  "tool_version": "0.33.1+b3cfa4b0edc356dad07e0b6e7ab6da0a94af0246",
+  "release": "https://github.com/CycloneDX/cyclonedx-cli/releases/tag/v0.33.1",
+  "cli_sha256": "9b360974c41a5d612eb026fb5e3bb1fa28e08865f7a4f915665b8bc94bd3bc31",
+  "command": "cyclonedx validate --input-file pet-adoption-catalog.cdx.json --input-format json --input-version v1_7 --fail-on-errors",
+  "input": "pet-adoption-catalog.cdx.json",
+  "input_sha256": "cc6a05bb600e9887a159e72d9df8fa2215123220d360d4684d8ef381eb8df262",
+  "exit_code": 0,
+  "output": "Validating JSON BOM...\nBOM validated successfully."
+}
