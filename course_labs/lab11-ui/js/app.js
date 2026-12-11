@@ -71,8 +71,10 @@
     if (busy) {
       button.dataset.label = button.textContent;
       button.disabled = true;
-      button.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
-      button.append(document.createTextNode(label || 'Түр хүлээнэ үү…'));
+      const spinner = document.createElement('span');
+      spinner.className = 'spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      button.replaceChildren(spinner, document.createTextNode(label || 'Түр хүлээнэ үү…'));
     } else {
       button.disabled = false;
       button.textContent = button.dataset.label || button.textContent;
@@ -123,6 +125,7 @@
   }
 
   let firstRender = true;
+  let registerStep = 1;
   function focusHeading(container) {
     if (firstRender) { firstRender = false; return; }
     const h = $('h1', container);
@@ -253,7 +256,6 @@
     username: $('#reg-username'), email: $('#reg-email'), password: $('#reg-password'),
     confirm: $('#reg-confirm'), phone: $('#reg-phone'), location: $('#reg-location'), terms: $('#reg-terms')
   };
-  let registerStep = 1;
   fillLocations(reg.location);
   fillLocations($('#pf-location'));
   fillChips($('#reg-interests'), 'reg-interest');
@@ -432,7 +434,10 @@
   $('#profile-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const user = store.currentUser();
-    if (!user) return route();
+    if (!user) {
+      route();
+      return;
+    }
     const res = store.updateProfile(user.id, {
       phone: $('#pf-phone').value, location: $('#pf-location').value, interests: checkedValues('pf-interest')
     });
@@ -448,7 +453,10 @@
     e.preventDefault();
     const form = e.currentTarget;
     const user = store.currentUser();
-    if (!user) return route();
+    if (!user) {
+      route();
+      return;
+    }
     clearErrors(form);
     const fields = { current: $('#pw-current'), next: $('#pw-next'), confirm: $('#pw-confirm') };
     const btn = $('button[type="submit"]', form);
@@ -475,10 +483,8 @@
   });
 
   const dialog = $('#confirm-dialog');
-  $('#delete-btn').addEventListener('click', () => {
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else if (window.confirm('Бүртгэлээ устгах уу?')) dialog.dispatchEvent(new Event('fake-confirm'));
-  });
+  // <dialog> нь бүх орчин үеийн хөтөчид дэмжигддэг тул window.confirm() нөөц хувилбар хэрэггүй
+  $('#delete-btn').addEventListener('click', () => dialog.showModal());
   function deleteAccount() {
     const user = store.currentUser();
     if (user) store.deleteUser(user.id);
@@ -486,7 +492,6 @@
     toast('Бүртгэл устгагдлаа');
   }
   dialog.addEventListener('close', () => { if (dialog.returnValue === 'confirm') deleteAccount(); dialog.returnValue = ''; });
-  dialog.addEventListener('fake-confirm', deleteAccount);
 
   // Өөр таб дээр гарсан/нэвтэрсэн бол энэ табыг шинэчилнэ
   window.addEventListener('storage', (e) => {

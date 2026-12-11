@@ -28,26 +28,26 @@
 
   // ---------- Баталгаажуулалт ----------
   const validators = {
-    username(v) {
-      v = (v || '').trim();
+    username(value) {
+      const v = (value || '').trim();
       if (!v) return 'Хэрэглэгчийн нэрээ оруулна уу';
       if (!/^[A-Za-z0-9_]{3,20}$/.test(v)) return '3–20 тэмдэгт: латин үсэг, тоо, доогуур зураас';
       return '';
     },
-    email(v) {
-      v = (v || '').trim();
+    email(value) {
+      const v = (value || '').trim();
       if (!v) return 'Имэйл хаягаа оруулна уу';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Имэйл хаягийн хэлбэр буруу байна';
       return '';
     },
-    phone(v) {
-      v = (v || '').replace(/\s/g, '');
+    phone(value) {
+      const v = (value || '').replace(/\s/g, '');
       if (!v) return '';
       if (!/^[0-9]{8}$/.test(v)) return 'Утасны дугаар 8 оронтой тоо байна';
       return '';
     },
-    password(v) {
-      v = v || '';
+    password(value) {
+      const v = value || '';
       if (!v) return 'Нууц үгээ оруулна уу';
       if (v.length < 8) return 'Хамгийн багадаа 8 тэмдэгт байна';
       if (!/[A-Za-z]/.test(v) || !/[0-9]/.test(v)) return 'Үсэг болон тоо хоёуланг агуулна уу';
@@ -94,8 +94,8 @@
   }
 
   // ---------- Төхөөрөмж ----------
-  function deviceLabel(ua) {
-    ua = ua || '';
+  function deviceLabel(userAgent) {
+    const ua = userAgent || '';
     let kind = 'Компьютер';
     if (/iPad|Tablet/i.test(ua)) kind = 'Таблет';
     else if (/iPhone|Android.*Mobile|Mobile/i.test(ua)) kind = 'Утас';
@@ -115,7 +115,8 @@
       s.setItem(probe, '1');
       s.removeItem(probe);
       return s;
-    } catch (e) {
+    } catch {
+      // localStorage хаалттай (private горим, Node) бол санах ойд хадгална
       const mem = new Map();
       return {
         getItem: (k) => (mem.has(k) ? mem.get(k) : null),
@@ -129,16 +130,17 @@
     try {
       const raw = storage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
+    } catch {
+      // Эвдэрсэн JSON бол анхны утгыг буцаана
       return fallback;
     }
   }
 
   function createStore(options) {
-    options = options || {};
-    const local = options.local || safeStorage(() => root.localStorage);
-    const session = options.session || safeStorage(() => root.sessionStorage);
-    const now = options.now || (() => Date.now());
+    const config = options || {};
+    const local = config.local || safeStorage(() => root.localStorage);
+    const session = config.session || safeStorage(() => root.sessionStorage);
+    const now = config.now || (() => Date.now());
 
     const getUsers = () => readJSON(local, KEYS.users, []);
     const saveUsers = (users) => local.setItem(KEYS.users, JSON.stringify(users));
@@ -200,8 +202,8 @@
       return { ok: true, user };
     }
 
-    async function login(identifier, password, opts) {
-      opts = opts || {};
+    async function login(identifier, password, options) {
+      const opts = options || {};
       const key = (identifier || '').trim().toLowerCase();
       const user = findUser(key);
       const lockKey = user ? user.username.toLowerCase() : key;
