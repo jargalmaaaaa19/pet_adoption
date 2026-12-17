@@ -134,7 +134,7 @@ jobs:
       - uses: actions/configure-pages@v5
 
       - name: GitHub Pages руу байршуулах
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: pages-staging
 
@@ -205,7 +205,7 @@ jobs:
       - uses: actions/configure-pages@v5
 
       - name: GitHub Pages руу байршуулах
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: pages-production
 
@@ -235,7 +235,7 @@ jobs:
       - name: Өмнөх хувилбар руу буцаах
         id: rollback
         if: failure() && steps.smoke.outcome == 'failure' && env.CAN_ROLLBACK == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: pages-rollback
 
