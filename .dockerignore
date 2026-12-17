@@ -8,4 +8,5 @@ coverage
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite3*
 npm-debug.log

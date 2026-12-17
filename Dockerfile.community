@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+WORKDIR /opt/pet-adoption
+RUN mkdir /data && chown 10001:10001 /data
+COPY app/server.py app/server.py
+COPY app/catalog/community.html app/catalog/community.js app/catalog/index.html app/catalog/demoPetListings.js app/catalog/petFilters.js app/catalog/petListingPrice.js app/catalog/
+
+USER 10001:10001
+EXPOSE 3000
+CMD ["python", "-m", "app.server", "--host", "0.0.0.0", "--database", "/data/pet-adoption.sqlite3"]

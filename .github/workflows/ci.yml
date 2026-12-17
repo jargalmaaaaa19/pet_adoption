@@ -31,6 +31,18 @@ jobs:
       - name: Run Python tests with coverage
         run: python -m pytest course_labs/lab06 course_labs/lab07/pet_models --cov=course_labs/lab07/pet_models --cov-report=term-missing --cov-report=xml
 
+      - name: Test backlog workflows over HTTP
+        run: python -m unittest app.test_server
+
+      - name: Build and smoke-test the demo container
+        run: |
+          docker build -f Dockerfile.community -t pet-community:test .
+          docker run -d --name pet-community-test -p 127.0.0.1:3001:3000 pet-community:test
+          trap 'docker logs pet-community-test; docker rm -f pet-community-test' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/ -o demo.html
+          grep -q 'community.js' demo.html
+          curl --fail http://127.0.0.1:3001/api/state | python -c 'import json,sys; assert json.load(sys.stdin)["listings"] == []'
+
       - name: Upload Python coverage report
         if: always()
         uses: actions/upload-artifact@v4

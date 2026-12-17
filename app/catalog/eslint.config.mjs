@@ -14,6 +14,10 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['community.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ['**/*.test.js'],
     languageOptions: { globals: globals.jest },
   },
