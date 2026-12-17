@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="mn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pet Adoption · Амьтдын зар</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f7ef; color: #21372c; font: 16px/1.5 system-ui, sans-serif; }
+  header { background: #193e31; color: white; }
+  header div, main { max-width: 1160px; margin: auto; padding: 1.25rem; }
+  header div, form, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  header div { align-items: center; justify-content: space-between; }
+  header a { color: #e9facf; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 1rem 0; line-height: 1.1; }
+  article, details.panel, form.filters { background: white; border: 1px solid #d9e2d7; border-radius: 1rem; padding: 1rem; }
+  summary { cursor: pointer; font-weight: 700; }
+  section { margin-block: 1.5rem; }
+  label { display: grid; gap: .25rem; font-size: .9rem; flex: 1; min-width: 130px; }
+  input, select, textarea, button { font: inherit; padding: .55rem; border-radius: .5rem; border: 1px solid #a3b5a9; min-width: 0; }
+  button { cursor: pointer; color: white; background: #235941; border-color: #235941; }
+  button.danger { background: #8c302a; border-color: #8c302a; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
+  article { min-width: 0; overflow-wrap: anywhere; }
+  article img { width: 100%; height: 190px; object-fit: cover; border-radius: .6rem; }
+  article h3 { margin-block: .4rem; }
+  dialog { border: 1px solid #d9e2d7; border-radius: 1rem; max-width: min(620px, 95vw); }
+  dialog::backdrop { background: #14251caa; }
+  #notice { min-height: 1.5em; color: #8c302a; }
+  :focus-visible { outline: 3px solid #477c30; outline-offset: 3px; }
+</style>
+<header><div><strong>Pet Adoption</strong><a href="./index.html">Жишээ каталог</a><span id="account"></span></div></header>
+<main>
+  <h1>Амьтдын зар</h1>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <section id="account-tools" aria-label="Бүртгэл ба зар нийтлэх"></section>
+  <form class="filters" id="filters">
+    <label>Ангилал<select name="kind"><option value="">Бүгд</option><option value="adoption">Үрчлүүлэх</option><option value="lost">Алга болсон</option><option value="found">Олдсон</option></select></label>
+    <label>Амьтны төрөл<input name="species" placeholder="Нохой"></label>
+    <label>Байршил<input name="location" placeholder="Баянзүрх"></label>
+    <label>Доод нас (сар)<input name="minAge" type="number" min="0"></label>
+    <label>Дээд нас (сар)<input name="maxAge" type="number" min="0"></label>
+    <label>Төлөв<select name="status"><option value="open">Нээлттэй</option><option value="">Бүгд</option><option value="closed">Хаалттай</option></select></label>
+    <button type="reset">Шүүлтүүр цэвэрлэх</button>
+  </form>
+  <section id="listings" aria-label="Зарууд" class="grid"></section>
+  <section id="applications" aria-label="Үрчлүүлэх хүсэлтүүд"></section>
+</main>
+<dialog id="editor"><h2 id="editor-title"></h2><div id="editor-body"></div></dialog>
+<script src="./petFilters.js" defer></script>
+<script src="./community.js" defer></script>
+</html>

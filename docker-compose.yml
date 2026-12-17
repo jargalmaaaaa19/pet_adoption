@@ -5,3 +5,18 @@ services:
     ports:
       - "3000:80"
     restart: unless-stopped
+  community:
+    profiles: [community]
+    build:
+      context: .
+      dockerfile: Dockerfile.community
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      PET_ADMIN_EMAIL: ${PET_ADMIN_EMAIL:-}
+      PET_ADMIN_PASSWORD: ${PET_ADMIN_PASSWORD:-}
+    volumes:
+      - community-data:/data
+
+volumes:
+  community-data:
