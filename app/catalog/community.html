@@ -9,7 +9,7 @@
   body { margin: 0; background: #f5f7ef; color: #21372c; font: 16px/1.5 system-ui, sans-serif; }
   header { background: #193e31; color: white; }
   header div, main { max-width: 1160px; margin: auto; padding: 1.25rem; }
-  header div, form, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  header div, header nav, form, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
   header div { align-items: center; justify-content: space-between; }
   header a { color: #e9facf; }
   h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 1rem 0; line-height: 1.1; }
@@ -29,7 +29,7 @@
   #notice { min-height: 1.5em; color: #8c302a; }
   :focus-visible { outline: 3px solid #477c30; outline-offset: 3px; }
 </style>
-<header><div><strong>Pet Adoption</strong><a href="./index.html">Жишээ каталог</a><span id="account"></span></div></header>
+<header><div><strong>Pet Adoption</strong><nav aria-label="Үндсэн цэс"><a href="./community.html">Амьтдын зар</a><a href="./index.html">Жишээ каталог</a></nav><span id="account"></span></div></header>
 <main>
   <h1>Амьтдын зар</h1>
   <p id="notice" role="status" aria-live="polite"></p>

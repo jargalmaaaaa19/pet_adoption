@@ -1,12 +1,5 @@
 services:
-  pet-adoption:
-    build: .
-    image: pet-adoption:1.0
-    ports:
-      - "3000:80"
-    restart: unless-stopped
   community:
-    profiles: [community]
     build:
       context: .
       dockerfile: Dockerfile.community
@@ -16,7 +9,8 @@ services:
       PET_ADMIN_EMAIL: ${PET_ADMIN_EMAIL:-}
       PET_ADMIN_PASSWORD: ${PET_ADMIN_PASSWORD:-}
     volumes:
-      - community-data:/data
+      - pet-adoption-data:/data
+    restart: unless-stopped
 
 volumes:
-  community-data:
+  pet-adoption-data:

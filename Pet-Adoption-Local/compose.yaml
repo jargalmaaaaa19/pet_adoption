@@ -1,0 +1,18 @@
+name: pet-adoption-local
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${PET_PORT:-3000}:3000"
+    environment:
+      PET_DEMO_DATA: "${PET_DEMO_DATA:-1}"
+    volumes:
+      - pet_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+    restart: unless-stopped
+volumes:
+  pet_data:

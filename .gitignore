@@ -17,3 +17,7 @@ coverage/
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+
+admin-login.local.txt
+*.sqlite
+Pet-Adoption-Local/data/
