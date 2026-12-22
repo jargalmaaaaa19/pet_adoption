@@ -104,7 +104,7 @@ jobs:
       - name: Сайт угсрах (production хэвээр, staging шинэ)
         run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.previous_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _site
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           name: pages-staging
@@ -160,7 +160,7 @@ jobs:
       - name: Сайт угсрах (production шинэ, staging хэвээр)
         run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.release_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _site
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           name: pages-production
@@ -170,7 +170,7 @@ jobs:
         if: needs.prepare.outputs.previous_sha != '' && needs.prepare.outputs.previous_sha != needs.prepare.outputs.release_sha
         run: bash "$SCRIPTS/assemble-pages.sh" "${{ needs.prepare.outputs.previous_sha }}" "${{ needs.prepare.outputs.staging_sha }}" _rollback
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: needs.prepare.outputs.previous_sha != '' && needs.prepare.outputs.previous_sha != needs.prepare.outputs.release_sha
         with:
           path: _rollback
